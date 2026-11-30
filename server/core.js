@@ -95,7 +95,8 @@ export function createCore({ dbPath = ':memory:', now = () => Date.now(), pushSe
 
   // 거실 기기로 등록된 구독에만 보내는 푸시(타이머 등 가족 공용 알림)
   core.sendPushDevices = (familyId, payload) => {
-    const subs = core.all('SELECT s.* FROM push_subs s JOIN members m ON m.id = s.member_id WHERE m.family_id = ? AND s.device = 1', familyId);
+    // 거실 기기만: 아이 한 명 전용으로 연결된 폰(bound_kid_id)의 구독은 어떤 경우에도 뺀다
+    const subs = core.all('SELECT s.* FROM push_subs s JOIN members m ON m.id = s.member_id LEFT JOIN sessions se ON se.id = s.session_id WHERE m.family_id = ? AND s.device = 1 AND (se.id IS NULL OR se.bound_kid_id IS NULL)', familyId);
     core.pushTo(subs, payload);
   };
   // 결과를 기다리는 전송(테스트 알림): 성공·실패 코드를 돌려준다. 만료된 구독(404/410)은 지운다.

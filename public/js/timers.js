@@ -1,5 +1,5 @@
 import { esc, lsGet, lsSet } from './util.js';
-import { S, get, post, bus, isDevice } from './api.js';
+import { S, get, post, bus, isDevice, boundKid } from './api.js';
 import { actPic } from './actimg.js';
 import { memberAvatar } from './ui.js';
 
@@ -111,6 +111,7 @@ export function showAlert(kind, t, { quiet = false } = {}) {
 // 같은 알림 키는 한 번만 보여 준다(새로고침·재접속·여러 번 조회해도 중복 없음)
 const shownEnd = new Set(); // 이 화면(페이지)에서 이미 띄운 종료 알림
 function present(kind, t, quiet) {
+  if (boundKid() && t.kidId !== boundKid()) return; // 아이 폰에는 그 아이의 활동 알림만(형제 것은 소리·팝업 없음)
   const key = kind === 'warn' ? t.warnKey : t.endKey;
   if (kind === 'end') { if (shownEnd.has(key)) return; shownEnd.add(key); showAlert(kind, t, { quiet }); return; } // 종료는 확인(알겠어요)할 때까지 남아 있다
   if (seen.has(key)) return;
