@@ -1,5 +1,5 @@
 import { $, $$, esc, won, ago, shortDate } from '../util.js';
-import { S, get, post, isDevice } from '../api.js';
+import { S, get, post, isDevice, setElev } from '../api.js';
 import { avatar, memberAvatar, toast, errToast, confirmDialog } from '../ui.js';
 import { back, statusButtons, bindStatus, statusLine } from '../common.js';
 
@@ -38,7 +38,7 @@ export async function page(el) {
     const ah = await get('/api/adult/home');
     el.innerHTML = `${back('/', '어른 홈', isDevice() ? '<button class="btn small ghost" id="done">어른 모드 끝내기</button>' : '')}<section class="adult-panel card page-card">${adultPanelHtml(ah)}</section>`;
     bindAdultPanel($('.adult-panel', el), load);
-    $('#done', el)?.addEventListener('click', () => { S.elev = null; location.hash = '#/'; });
+    $('#done', el)?.addEventListener('click', () => { setElev(null); location.hash = '#/'; });
   }
   await load();
   return { refresh: load, topics: ['approvals', 'requests', 'missions', 'messages', 'posts', 'status'] };

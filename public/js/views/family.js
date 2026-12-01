@@ -72,6 +72,7 @@ export async function mount(el) {
   const fo = (k) => (opened.has(k) ? ' open' : '');
   async function load() {
     const dev = isDevice(); const adult = !dev || isAdultNow();
+    if (dev && adult) post('/api/auth/keepalive', {}, { noPrompt: true }).catch(() => {}); // 설정을 보는 동안 어른 확인이 풀리지 않게
     // 서로 기다릴 필요 없는 조회는 한꺼번에(세 번 차례로 기다리던 것을 한 번에)
     const [me, ps, acts] = await Promise.all([get('/api/me'), adult ? pushState().catch(() => ({ s: 'unsupported', msg: '' })) : null, adult ? get('/api/activities').catch(() => []) : []]);
     S.info = me; const info = S.info;

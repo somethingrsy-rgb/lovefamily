@@ -138,6 +138,7 @@ export function buildRoutes(app) {
   add('GET', '/api/notifications/:id', (c, h) => X.getNotification(h.core, c, P(h)));
   add('POST', '/api/notifications/:id/read', (c, h) => X.markNotification(h.core, c, P(h)));
   add('GET', '/api/push/key', (c, h) => ({ publicKey: app.vapidPublicKey || null }));
+  add('POST', '/api/auth/keepalive', (c) => { c.adult(); return { ok: true, leftMs: c.elevLeft ?? null }; }); // 거실 기기: 어른이 쓰는 동안 확인을 이어 간다
   add('POST', '/api/push/subscribe', (c, h) => X.subscribePush(h.core, c, h.body.subscription));
   add('POST', '/api/push/test', (c, h) => X.testPush(h.core, c));
   add('POST', '/api/push/unsubscribe', (c, h) => X.unsubscribePush(h.core, c, h.body.endpoint));

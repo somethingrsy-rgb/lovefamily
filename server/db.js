@@ -178,7 +178,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS events_plan ON events(plan_id) WHERE plan_id I
 
 // 이미 만들어진 개발/운영 DB 를 위한 컬럼 추가
 const COLUMNS = [
-  ['members', 'meal_alert INTEGER NOT NULL DEFAULT 1'], ['members', 'meal_alert_min INTEGER NOT NULL DEFAULT 480'],
+  ['elevations', 'born_at INTEGER'], ['members', 'meal_alert INTEGER NOT NULL DEFAULT 1'], ['members', 'meal_alert_min INTEGER NOT NULL DEFAULT 480'],
   ['families', 'show_ruby INTEGER NOT NULL DEFAULT 1'], ['families', 'show_crystal INTEGER NOT NULL DEFAULT 1'],
   ['families', 'show_dog INTEGER NOT NULL DEFAULT 1'],
   ['families', 'show_cats INTEGER NOT NULL DEFAULT 1'],

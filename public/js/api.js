@@ -21,6 +21,12 @@ export class NetError extends Error { constructor() { super('인터넷 연결을
 
 // UI 가 주입하는 프롬프트(재인증/아이 PIN). ui.js 가 등록한다.
 export const hooks = { reauth: null, unlock: null, loginRequired: null };
+// 거실 기기의 어른 확인은 이 창을 닫기 전까지(새로고침해도) 기억한다. 서버 쪽 만료가 지나면 어차피 쓸 수 없다.
+export function setElev(v) {
+  S.elev = v;
+  try { if (v) sessionStorage.setItem('lfElev', JSON.stringify(v)); else sessionStorage.removeItem('lfElev'); } catch {}
+}
+try { const e = JSON.parse(sessionStorage.getItem('lfElev') || 'null'); if (e && e.exp > Date.now()) S.elev = e; } catch {}
 
 async function once(method, url, body, key, opts) {
   const headers = { 'X-Requested-With': 'lovefamily' };
@@ -38,6 +44,8 @@ async function once(method, url, body, key, opts) {
   let json = null;
   const ct = res.headers.get('content-type') || '';
   if (ct.includes('json')) json = await res.json().catch(() => null);
+  const left = Number(res.headers.get('x-elevation-left')); // 쓰는 동안 어른 확인이 계속 이어지도록 남은 시간을 맞춘다
+  if (left > 0 && S.elev) setElev({ ...S.elev, exp: Date.now() + left - 30000 });
   if (!res.ok) throw new ApiError(res.status, json);
   return json;
 }
