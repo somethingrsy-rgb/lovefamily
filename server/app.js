@@ -175,7 +175,6 @@ export function createApp(opts = {}) {
       if (idemKey && scope && ctx) {
         core.run('INSERT OR IGNORE INTO idempotency (scope, key, status, response, created_at) VALUES (?,?,?,?,?)', scope, idemKey, status, JSON.stringify(out ?? {}), core.now());
       }
-      if (ctx?.elevLeft) headers['X-Elevation-Left'] = String(ctx.elevLeft); // 거실 기기 어른 확인이 앞으로 얼마(ms) 남았는지
       return send(res, status, out, headers);
     } catch (e) {
       if (e instanceof HttpError) return send(res, e.status, { error: e.code, message: e.message, ...(e.extra || {}) });

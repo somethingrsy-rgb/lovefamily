@@ -1,6 +1,6 @@
 import './emo.js';
 import { $, $$, esc, lsGet, lsSet, kstParts } from './util.js';
-import { S, get, post, bus, connectStream, disconnectStream, onStatus, outboxCount, isDevice, boundKid, hooks, flushOutbox, ApiError, setElev } from './api.js';
+import { S, get, post, bus, connectStream, disconnectStream, onStatus, outboxCount, isDevice, boundKid, hooks, flushOutbox, ApiError } from './api.js';
 import * as kidme from './views/kidme.js';
 import { popup, toast, sheetOpen, openSheet, needAdult, avatar, playStamp, playCoins, coinsSeen } from './ui.js';
 import * as auth from './views/auth.js';
@@ -236,7 +236,7 @@ export async function boot() {
   render();
 }
 export async function afterLogin() {
-  await loadInfo(); S.actKid = boundKid(); setElev(null);
+  await loadInfo(); S.actKid = boundKid(); S.elev = null;
   app.innerHTML = '';
   connectStream(); startTimerManager();
   go('/');
@@ -245,7 +245,7 @@ export async function afterLogin() {
 export async function logout() {
   try { await post('/api/auth/logout', {}, { noPrompt: true }); } catch {}
   lsSet('infoCache', null); lsSet('homeCache', null);
-  S.info = null; S.actKid = null; setElev(null); disconnectStream(); app.innerHTML = ''; go('/login'); render();
+  S.info = null; S.actKid = null; S.elev = null; disconnectStream(); app.innerHTML = ''; go('/login'); render();
 }
 window.__app = { afterLogin, logout, go, render };
 boot();

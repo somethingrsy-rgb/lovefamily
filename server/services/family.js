@@ -184,8 +184,8 @@ export function reauth(core, ctx, b, ip = '') {
   throttle(core, key, { clear: true });
   const token = randToken();
   core.run('DELETE FROM elevations WHERE expires_at < ?', core.now());
-  core.run('INSERT INTO elevations (token_hash, session_id, member_id, expires_at, born_at) VALUES (?,?,?,?,?)', sha256(token), ctx.session.id, adult.id, core.now() + ELEVATION_MS, core.now());
-  return { token, memberId: adult.id, name: adult.name, expiresAt: core.now() + ELEVATION_MS, ttlMs: ELEVATION_MS };
+  core.run('INSERT INTO elevations (token_hash, session_id, member_id, expires_at) VALUES (?,?,?,?)', sha256(token), ctx.session.id, adult.id, core.now() + ELEVATION_MS);
+  return { token, memberId: adult.id, name: adult.name, expiresAt: core.now() + ELEVATION_MS };
 }
 
 export function unlockKid(core, ctx, kidId, pin) {

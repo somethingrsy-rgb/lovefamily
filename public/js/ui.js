@@ -1,5 +1,5 @@
 import { esc, $, $$ } from './util.js';
-import { S, hooks, post, ApiError, setElev } from './api.js';
+import { S, hooks, post, ApiError } from './api.js';
 import { kidArtKey } from './layout.js';
 
 const layer = () => document.getElementById('layer');
@@ -201,7 +201,7 @@ hooks.reauth = (want) => new Promise((resolve) => {
     const errEl = $('.form-err', sh.el); errEl.hidden = true;
     try {
       const r = await post('/api/auth/reauth', { memberId: sel, password: new FormData(e.target).get('pw') }, { noPrompt: true });
-      setElev({ token: r.token, memberId: r.memberId, name: r.name, exp: Date.now() + (r.ttlMs || 600000) - 60000 });
+      S.elev = { token: r.token, memberId: r.memberId, name: r.name, exp: Date.now() + 9 * 60 * 1000 };
       ok = true; sh.close(true);
     } catch (err) { errEl.textContent = err.message; errEl.hidden = false; }
   });

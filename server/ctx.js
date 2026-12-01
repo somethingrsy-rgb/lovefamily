@@ -1,8 +1,7 @@
 import { err, sha256 } from './util.js';
 
 export const SESSION_COOKIE = 'lf_sid';
-export const ELEVATION_MS = 30 * 60 * 1000; // 어른 확인(거실 기기): 어른이 쓰는 동안 이어지고 30분 안 쓰면 풀린다
-export const ELEVATION_MAX_MS = 3 * 60 * 60 * 1000; // 아무리 써도 처음 확인에서 3시간이 지나면 다시 확인
+export const ELEVATION_MS = 10 * 60 * 1000;
 export const UNLOCK_MS = 30 * 60 * 1000;
 
 // 요청 하나의 신원/권한 컨텍스트.
@@ -32,26 +31,14 @@ export class Ctx {
       const tok = this.headers['x-elevation'];
       if (tok) {
         const row = this.core.get('SELECT * FROM elevations WHERE token_hash = ? AND session_id = ? AND expires_at > ?', sha256(String(tok)), this.session.id, this.now);
-        if (row) {
-          a = this.core.member(row.member_id);
-          this.elevRow = row; this.elevLeft = row.expires_at - this.now;
-        }
+        if (row) a = this.core.member(row.member_id);
       }
     }
     this._adult = a;
     return a;
   }
-  // 어른 권한이 필요한 요청을 실제로 처리할 때만 확인 시간을 늘린다(조회 새로고침이나 아이가 누르는 것으로는 늘지 않는다)
-  extendElevation() {
-    const r = this.elevRow;
-    if (!r || r.expires_at >= this.now + ELEVATION_MS - 60000) return;
-    if (this.now - (r.born_at || r.expires_at - 10 * 60000) > ELEVATION_MAX_MS) return;
-    this.core.run('UPDATE elevations SET expires_at = ? WHERE token_hash = ?', this.now + ELEVATION_MS, r.token_hash);
-    this.elevLeft = ELEVATION_MS;
-  }
   adult() {
     const a = this.adultOrNull();
-    if (a) this.extendElevation();
     if (!a && this.boundKid) throw err(403, 'adult_only', '어른만 할 수 있어요.');
     if (!a) {
       throw err(401, this.isDevice ? 'reauth_required' : 'login_required',
