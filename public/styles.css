@@ -1006,3 +1006,10 @@ details.fold > summary:focus-visible { outline: 3px solid var(--accent2); outlin
 .meal-week { grid-template-columns: minmax(0, 1fr); } .meal-week li { min-width: 0; } .meal-day { min-width: 0; overflow: hidden; box-sizing: border-box; }
 /* 저장해 둔 화면 모습을 먼저 보여 주는 동안에는 누를 수 없게 */
 #main.stale { pointer-events: none; }
+/* 설정 탭: 묶음 이름표 */
+.set-group { margin: 20px 4px 8px; font-size: .95rem; font-weight: 800; color: var(--ink); text-shadow: 0 1px 6px rgba(255,255,255,.7); letter-spacing: 0; }
+/* 설정 바로가기: 작은 칸 3개씩 한 줄로(설정 목록이 한눈에 보이게) */
+.set-shortcuts, .big-grid.three.set-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
+.set-shortcuts .big-btn.small { min-height: 84px; padding: 8px 4px; border-radius: 16px; gap: 2px; }
+.set-shortcuts .big-btn.small .bi { font-size: 1.8rem; } .set-shortcuts .big-btn.small .bi img.emo { height: 1.8rem; }
+.set-shortcuts .big-btn.small b { font-size: .85rem; line-height: 1.2; text-align: center; word-break: keep-all; }

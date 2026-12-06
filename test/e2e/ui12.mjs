@@ -9,7 +9,14 @@ import { createApp } from '../../server/app.js';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const shots = '/tmp/lf-shots'; fs.mkdirSync(shots, { recursive: true });
-const SAMPLE = fs.readFileSync(new URL('../meals-sample.txt', import.meta.url), 'utf8');
+// 실제 식단표(11/2 시작)를 '이번 주 월요일'부터로 옮겨서 쓴다: 언제 돌려도 오늘 근처에 식단이 있다
+const RAW = fs.readFileSync(new URL('../meals-sample.txt', import.meta.url), 'utf8').replace(/^\uFEFF/, '');
+const kst = new Date(Date.now() + 9 * 3600e3); const dayMs = 864e5;
+const mon0 = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate()) - ((kst.getUTCDay() + 6) % 7) * dayMs; // 이번 주 월요일
+const DOWK = ['일', '월', '화', '수', '목', '금', '토'];
+const at = (n) => new Date(mon0 + n * dayMs); // 샘플의 n번째 날(월요일부터 센 날수)
+const md = (d) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+const SAMPLE = RAW.split(/\r?\n/).filter(Boolean).map((l) => { const m = /^(\d+)\/(\d+)\(.\) \/ (.*)$/.exec(l); const off = Math.round((Date.UTC(2026, Number(m[1]) - 1, Number(m[2])) - Date.UTC(2026, 10, 2)) / dayMs); const d = at(off); return `${md(d)}(${DOWK[d.getUTCDay()]}) / ${m[3]}`; }).join('\n');
 const app = createApp({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'lf-ui12-')) });
 const port = await app.listen(0, '127.0.0.1');
 const base = `http://127.0.0.1:${port}`;
@@ -34,9 +41,9 @@ assert.equal(first[0], '현미찹쌀밥', '붙여넣은 첫 날(11/2) 첫 메뉴
 console.log('✓ 식단표 붙여넣기 21일');
 // 2) 날짜 넘기기(주말은 건너뜀) + 주간 목록 선택
 await mp.click('#next'); await mp.waitForTimeout(200);
-assert.ok((await mp.textContent('.day-nav h2')).includes('11월 3일'));
-await mp.click('.meal-day:has-text("11/6")'); assert.ok((await mp.textContent('.meal-card')).includes('청국장찌개'));
-await mp.click('#next'); assert.ok((await mp.textContent('.day-nav h2')).includes('11월 9일'), '금요일 다음은 월요일');
+assert.ok((await mp.textContent('.day-nav h2')).includes(`${at(1).getUTCMonth() + 1}월 ${at(1).getUTCDate()}일`));
+await mp.click(`.meal-day:has-text("${md(at(4))}")`); assert.ok((await mp.textContent('.meal-card')).includes('청국장찌개'));
+await mp.click('#next'); assert.ok((await mp.textContent('.day-nav h2')).includes(`${at(7).getUTCMonth() + 1}월 ${at(7).getUTCDate()}일`), '금요일 다음은 월요일');
 console.log('✓ 날짜 넘기기');
 // 3) 하루 고치기
 await mp.click('#edit'); await mp.fill('textarea[name=text]', '백미밥\n된장국\n돈가스'); await mp.click('form button[type=submit]');
