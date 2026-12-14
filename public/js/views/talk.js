@@ -135,4 +135,24 @@ export async function adultThread(el, { kidId, adultId }) {
   await load();
   return { refresh: load, topics: ['messages'] };
 }
+
+// 어른끼리 대화(엄마↔아빠 등): 둘만 보는 대화
+export async function adultChat(el, { otherId }) {
+  const meId = () => S.info.me?.id || S.elev?.memberId;
+  async function load() {
+    const other = adultById(otherId) || { id: Number(otherId), name: '어른', avatar: '🙂', color: '#e8e0f5' };
+    const msgs = await get(`/api/adult-threads/${otherId}`);
+    if (msgs.some((m) => m.senderId !== meId() && !m.readAt)) post(`/api/adult-threads/${otherId}/read`).catch(() => {}); // 안 읽은 게 있을 때만
+    const first = !$('.chat', el);
+    morph(el, `${back('/inbox', `${avatar(other, 'sm')} ${esc(other.name)}와의 대화`)}<p class="small muted center">둘만 볼 수 있는 대화예요.</p><section class="chat card">${bubbles(msgs, meId())}</section>
+      <div class="phrases">${['전화해 줘', '지금 가는 중이에요', '고마워요 💕', '잠깐 통화 가능해요?', '알겠어요 😊', '사랑해요 💕'].map((p) => `<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      <form class="chat-form" novalidate><input name="body" maxlength="500" placeholder="${esc(other.name)}에게 메시지 쓰기" autocomplete="off" aria-label="메시지"><button class="btn primary">보내기</button></form>`);
+    const list = $('.bubbles', el); if (first || list.scrollHeight - list.scrollTop - list.clientHeight < 80) list.scrollTop = list.scrollHeight;
+    const send = async (body) => { try { await post('/api/adult-messages', { toAdultId: Number(otherId), body }); const inp = $('.chat-form input', el); if (inp) inp.value = ''; load(); } catch (e) { errToast(e); } };
+    el.onclick = (e) => { const p = e.target.closest('[data-p]'); if (p) send(p.dataset.p); };
+    $('.chat-form', el).onsubmit = (e) => { e.preventDefault(); const v = e.target.body.value.trim(); if (v) send(v); };
+  }
+  await load();
+  return { refresh: load, topics: ['messages'] };
+}
 void isDevice;

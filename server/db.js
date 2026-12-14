@@ -133,6 +133,11 @@ CREATE INDEX IF NOT EXISTS timetable_kid ON timetable(kid_id, dow, start_min);
 CREATE TABLE IF NOT EXISTS meals (
   id INTEGER PRIMARY KEY, family_id INTEGER NOT NULL, kid_id INTEGER NOT NULL, date TEXT NOT NULL, items TEXT NOT NULL, created_at INTEGER NOT NULL,
   UNIQUE (kid_id, date));
+-- 어른끼리 주고받는 메시지(두 어른 본인만 본다): adult_a < adult_b
+CREATE TABLE IF NOT EXISTS adult_messages (
+  id INTEGER PRIMARY KEY, family_id INTEGER NOT NULL, adult_a INTEGER NOT NULL, adult_b INTEGER NOT NULL,
+  sender_id INTEGER NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL, read_at INTEGER);
+CREATE INDEX IF NOT EXISTS adult_messages_pair ON adult_messages(adult_a, adult_b, id);
 CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY, family_id INTEGER NOT NULL, member_id INTEGER NOT NULL, kind TEXT NOT NULL,
   title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', dedupe TEXT UNIQUE,

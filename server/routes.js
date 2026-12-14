@@ -131,6 +131,10 @@ export function buildRoutes(app) {
   add('POST', '/api/kid-threads/:kidId/:otherId/read', (c, h) => X.readKidThread(h.core, c, P(h, 'kidId'), P(h, 'otherId')));
   add('GET', '/api/kid-chats', (c, h) => X.listKidChats(h.core, c));
   add('GET', '/api/kid-chats/:a/:b', (c, h) => X.peekKidChat(h.core, c, P(h, 'a'), P(h, 'b')));
+  add('GET', '/api/adult-threads', (c, h) => X.listAdultThreads(h.core, c));
+  add('GET', '/api/adult-threads/:otherId', (c, h) => X.getAdultThread(h.core, c, P(h, 'otherId')));
+  add('POST', '/api/adult-threads/:otherId/read', (c, h) => X.readAdultThread(h.core, c, P(h, 'otherId')));
+  add('POST', '/api/adult-messages', (c, h) => ({ status: 201, body: X.sendAdultMessage(h.core, c, h.body) }));
   add('POST', '/api/kid-messages', (c, h) => ({ status: 201, body: X.sendKidMessage(h.core, c, h.body) }));
   add('POST', '/api/messages', (c, h) => ({ status: 201, body: X.sendMessage(h.core, c, h.body) }));
   add('GET', '/api/notifications', (c, h) => X.listNotifications(h.core, c, h.query.kidId));

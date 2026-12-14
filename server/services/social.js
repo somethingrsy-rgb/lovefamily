@@ -345,6 +345,52 @@ export function listKidThreads(core, ctx, kidId) {
   }).sort((x, y) => y.last.at - x.last.at);
 }
 
+// ---------- 어른끼리 메시지 (엄마↔아빠처럼 두 어른 본인만 보고 보낸다) ----------
+function adultPeer(core, ctx, otherId) {
+  const me = ctx.adult(); // 어른 폰, 또는 어른 확인을 마친 거실 기기
+  const other = core.member(otherId);
+  if (!other || other.family_id !== ctx.familyId || other.kind !== 'adult' || other.removed) throw err(404, 'not_found', '찾을 수 없는 어른이에요.');
+  if (me.id === other.id) throw err(400, 'self', '다른 어른에게 보내 주세요.');
+  return { me, other };
+}
+const amsgOut = (m) => ({ id: m.id, senderId: m.sender_id, body: m.body, at: m.created_at, readAt: m.read_at });
+export function sendAdultMessage(core, ctx, b) {
+  const toId = vid(b.toAdultId, '받는 어른');
+  const body = text(b.body, '메시지', { max: 500 });
+  const { me, other } = adultPeer(core, ctx, toId);
+  const [a, c] = kidPair(me.id, other.id);
+  return core.tx(() => {
+    const mid = core.insert('INSERT INTO adult_messages (family_id, adult_a, adult_b, sender_id, body, created_at) VALUES (?,?,?,?,?,?)', ctx.familyId, a, c, me.id, body, core.now());
+    core.notify({ familyId: ctx.familyId, memberId: other.id, kind: 'message', title: `${me.name}의 메시지`, body, url: `/#/adult-chat/${me.id}`, dedupe: `amsg:${mid}`, lock: `${me.name} · 새 메시지` });
+    core.refresh(ctx.familyId, 'messages');
+    return amsgOut(core.get('SELECT * FROM adult_messages WHERE id = ?', mid));
+  });
+}
+export function getAdultThread(core, ctx, otherId) {
+  const { me, other } = adultPeer(core, ctx, otherId);
+  const [a, c] = kidPair(me.id, other.id);
+  return core.all('SELECT * FROM adult_messages WHERE adult_a = ? AND adult_b = ? ORDER BY id DESC LIMIT 100', a, c).reverse().map(amsgOut);
+}
+export function readAdultThread(core, ctx, otherId) {
+  const { me, other } = adultPeer(core, ctx, otherId);
+  const [a, c] = kidPair(me.id, other.id);
+  const r1 = core.run('UPDATE adult_messages SET read_at = ? WHERE adult_a = ? AND adult_b = ? AND sender_id != ? AND read_at IS NULL', core.now(), a, c, me.id);
+  const r2 = core.run("UPDATE notifications SET read_at = ? WHERE member_id = ? AND kind = 'message' AND read_at IS NULL AND url = ?", core.now(), me.id, `/#/adult-chat/${other.id}`);
+  if (r1.changes || r2.changes) core.refresh(ctx.familyId, 'messages');
+  return { ok: true };
+}
+// 내가 주고받은 어른 대화 목록
+export function listAdultThreads(core, ctx) {
+  const me = ctx.adult();
+  const rows = core.all('SELECT adult_a, adult_b FROM adult_messages WHERE adult_a = ? OR adult_b = ? GROUP BY adult_a, adult_b', me.id, me.id);
+  return rows.map((r) => {
+    const otherId = r.adult_a === me.id ? r.adult_b : r.adult_a; const other = core.member(otherId);
+    const last = core.get('SELECT * FROM adult_messages WHERE adult_a = ? AND adult_b = ? ORDER BY id DESC LIMIT 1', r.adult_a, r.adult_b);
+    const unread = core.get('SELECT COUNT(*) c FROM adult_messages WHERE adult_a = ? AND adult_b = ? AND sender_id != ? AND read_at IS NULL', r.adult_a, r.adult_b, me.id).c;
+    return { otherId, otherName: other.name, otherAvatar: other.avatar, last: amsgOut(last), unread };
+  }).sort((x, y) => y.last.at - x.last.at);
+}
+
 // ---------- 부모님이 아이들끼리 대화를 읽기 전용으로 보기 ----------
 // 부모님 권한 어른만, 가족 설정에서 켜 둔 경우에만. 보기만 하고 읽음 표시·답장은 하지 않는다.
 function peekAllowed(core, ctx) {

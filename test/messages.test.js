@@ -43,3 +43,35 @@ test('테스트 알림: 구독된 기기로 푸시가 가고, 구독이 없거�
     assert.equal(f.core.get('SELECT COUNT(*) c FROM push_subs WHERE endpoint = ?', 'https://push.example/gma').c, 0, '만료된 구독은 지운다');
   } finally { await f.close(); }
 });
+
+test('어른끼리 메시지: 엄마↔아빠가 주고받고, 둘만 보며(할머니·아이는 못 봄), 알림은 받는 어른에게만', async () => {
+  const f = await setup({ withRoutines: false });
+  try {
+    const { mom, dad, gma, yuel } = f.ids;
+    const m = await f.mom.ok('POST', '/api/adult-messages', { toAdultId: dad, body: '오늘 저녁 뭐 먹을까?' });
+    assert.equal(m.senderId, mom); assert.equal(m.body, '오늘 저녁 뭐 먹을까?');
+    // 아빠: 목록에 안 읽은 1건, 대화 열기·읽음, 답장
+    const th = await f.dad.ok('GET', '/api/adult-threads');
+    assert.equal(th.length, 1); assert.equal(th[0].otherId, mom); assert.equal(th[0].unread, 1);
+    assert.equal((await f.dad.ok('GET', `/api/adult-threads/${mom}`)).length, 1);
+    await f.dad.ok('POST', `/api/adult-threads/${mom}/read`);
+    assert.equal((await f.dad.ok('GET', '/api/adult-threads'))[0].unread, 0);
+    await f.dad.ok('POST', '/api/adult-messages', { toAdultId: mom, body: '치킨!' });
+    const back = await f.mom.ok('GET', `/api/adult-threads/${dad}`);
+    assert.deepEqual(back.map((x) => x.body), ['오늘 저녁 뭐 먹을까?', '치킨!']);
+    // 할머니는 두 사람의 대화를 볼 수 없다(자기 대화만): 목록 비어 있음, 엄마와의 대화 방은 따로
+    assert.equal((await f.gma.ok('GET', '/api/adult-threads')).length, 0);
+    assert.equal((await f.gma.ok('GET', `/api/adult-threads/${mom}`)).length, 0);
+    // 알림은 받는 사람에게만
+    const nm = (await f.dad.ok('GET', '/api/notifications')).items.filter((n) => n.kind === 'message');
+    assert.ok(nm.some((n) => n.title.includes('엄마') || n.url === `/#/adult-chat/${mom}`));
+    assert.equal((await f.gma.ok('GET', '/api/notifications')).items.filter((n) => n.kind === 'message').length, 0);
+    // 나에게·아이에게는 보낼 수 없다, 거실 기기는 어른 확인이 있어야 한다
+    assert.equal((await f.mom.call('POST', '/api/adult-messages', { toAdultId: mom, body: 'x' })).status, 400);
+    assert.equal((await f.mom.call('POST', '/api/adult-messages', { toAdultId: yuel, body: 'x' })).status, 404);
+    assert.equal((await f.mom.call('POST', '/api/adult-messages', { toAdultId: dad, body: '' })).status, 400);
+    assert.equal((await f.device.call('POST', '/api/adult-messages', { toAdultId: dad, body: 'x' })).status, 401);
+    const tok = await f.elevate('gma', f.pw.gma);
+    assert.equal((await f.device.call('POST', '/api/adult-messages', { toAdultId: dad, body: '할머니예요' }, { 'X-Elevation': tok })).status, 201);
+  } finally { await f.close(); }
+});

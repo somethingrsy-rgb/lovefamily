@@ -130,7 +130,9 @@ function syncBankReq(col, h, reload) {
 }
 function openAdultSheet(id, h, reload) {
   const a = adultById(id); const st = h.adults.find((x) => x.id === a.id)?.status;
-  const sh = openSheet(`<h2>${avatar(a, 'sm')} ${esc(a.name)}의 상태</h2><p class="adult-status">${statusLine(st)}</p>${statusButtons(a.id, st?.state)}<div class="row end"><button class="btn ghost" data-close>✕ 닫기</button></div>`);
+  const canChat = !boundKid() && a.id !== (S.info.me?.id || S.elev?.memberId); // 다른 어른에게 메시지(어른 폰·거실 기기)
+  const sh = openSheet(`<h2>${avatar(a, 'sm')} ${esc(a.name)}의 상태</h2><p class="adult-status">${statusLine(st)}</p>${statusButtons(a.id, st?.state)}${canChat ? `<div class="row"><a class="btn big wide" id="achat" href="#/adult-chat/${a.id}">💌 ${esc(a.name)}에게 메시지 보내기</a></div>` : ''}<div class="row end"><button class="btn ghost" data-close>✕ 닫기</button></div>`);
+  sh.el.querySelector('#achat')?.addEventListener('click', () => sh.close());
   bindStatus(sh.el, () => { sh.close(); reload(); });
 }
 function bindHouse(root, reload, h) {
