@@ -1040,3 +1040,4 @@ details.fold > summary h3 img.emo, .fold-btn h3 img.emo { width: 1.7rem; height:
 .page-card .muted.small, .page-card p.small { font-size: .85rem; }
 .page-card label.check, .page-card .field > span { font-size: .95rem; }
 .page-card .btn { font-size: .95rem; }
+.eg { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.7rem; height: 1.7rem; font-size: 1.35rem; line-height: 1; }
