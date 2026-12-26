@@ -57,10 +57,11 @@ function issueRecovery(core, userId) {
   return fmtCode(code);
 }
 
+const ART_KEYS = ['yuel', 'boy2', 'yuha', 'girl2']; // 설정에서 고를 수 있는 캐릭터(그림이 있는 것)
 function cleanKids(list) {
   if (!Array.isArray(list) || !list.length) throw err(400, 'kids_required', '아이를 한 명 이상 알려 주세요.');
   if (list.length > MAX_KIDS) throw err(400, 'too_many_kids', `아이는 최대 ${MAX_KIDS}명까지예요.`);
-  return list.map((k) => ({ name: text(k?.name, '아이 이름', { max: 20 }), gender: oneOf(k?.gender, GENDERS, '성별'), avatar: k?.avatar, color: k?.color }));
+  return list.map((k) => ({ name: text(k?.name, '아이 이름', { max: 20 }), gender: oneOf(k?.gender, GENDERS, '성별'), art: k?.art ? oneOf(k.art, ART_KEYS, '캐릭터') : null, avatar: k?.avatar, color: k?.color }));
 }
 
 // 가입/로그인 시도 제한 (메모리). 코어 객체에 붙여 둔다.
@@ -116,8 +117,8 @@ export function register(core, b) {
     core.run('UPDATE families SET show_cats = 1, show_ruby = ?, show_crystal = ?, show_dog = ?, house = ?, pet_names = ? WHERE id = ?', on('ruby'), on('crystal'), on('yeoni'), house, JSON.stringify(petNames), familyId);
     const memberId = addAdult(core, { familyId, userId, role, name, guardian: true });
     kids.forEach((k, i) => {
-      core.insert('INSERT INTO members (family_id, kind, role, name, avatar, color, sort, gender, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
-        familyId, 'kid', 'kid', k.name, k.avatar || KID_DEFAULT_AVATAR[k.gender], k.color || KID_COLORS[i % KID_COLORS.length], i, k.gender, core.now());
+      core.insert('INSERT INTO members (family_id, kind, role, name, avatar, color, sort, gender, art, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        familyId, 'kid', 'kid', k.name, k.avatar || KID_DEFAULT_AVATAR[k.gender], k.color || KID_COLORS[i % KID_COLORS.length], i, k.gender, k.art, core.now());
     });
     const kidIds = core.kids(familyId).map((k) => k.id);
     const owners = Object.fromEntries(PET_IDS.map((id) => [id, Number.isInteger(ownerIdx[id]) && kidIds[ownerIdx[id]] ? kidIds[ownerIdx[id]] : null]));
@@ -253,7 +254,7 @@ export function updateMember(core, ctx, memberId, b) {
   // 캐릭터 크기(%): 100 = 기본 크기. 아이만, 40~150
   let sizePct = m.size_pct;
   if (b.size !== undefined && m.kind === 'kid') { const n = Number(b.size); if (!Number.isInteger(n) || n < 40 || n > 150) throw err(400, 'bad_size', '크기는 40~150 사이 숫자로 정해 주세요.'); sizePct = n === 100 ? null : n; }
-  const art = b.art !== undefined && m.kind === 'kid' ? (b.art === '' || b.art === null ? null : oneOf(b.art, ['yuel', 'boy2', 'yuha', 'girl2'], '캐릭터')) : m.art;
+  const art = b.art !== undefined && m.kind === 'kid' ? (b.art === '' || b.art === null ? null : oneOf(b.art, ART_KEYS, '캐릭터')) : m.art;
   let homeCell = m.home_cell;
   if (b.homeCell !== undefined) {
     if (b.homeCell === null || b.homeCell === '') homeCell = null;
@@ -455,8 +456,8 @@ export function addKid(core, ctx, b) {
   if (kids.length >= MAX_KIDS) throw err(400, 'too_many_kids', `아이는 최대 ${MAX_KIDS}명까지예요.`);
   const k = cleanKids([b])[0];
   const sort = kids.reduce((m, x) => Math.max(m, x.sort), -1) + 1;
-  const id = core.insert('INSERT INTO members (family_id, kind, role, name, avatar, color, sort, gender, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
-    ctx.familyId, 'kid', 'kid', k.name, k.avatar || KID_DEFAULT_AVATAR[k.gender], k.color || KID_COLORS[kids.length % KID_COLORS.length], sort, k.gender, core.now());
+  const id = core.insert('INSERT INTO members (family_id, kind, role, name, avatar, color, sort, gender, art, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+    ctx.familyId, 'kid', 'kid', k.name, k.avatar || KID_DEFAULT_AVATAR[k.gender], k.color || KID_COLORS[kids.length % KID_COLORS.length], sort, k.gender, k.art, core.now());
   core.refresh(ctx.familyId, 'family', 'home');
   return publicMember(core.member(id), ctx);
 }

@@ -1,5 +1,6 @@
 import { $, $$, esc, lsSet } from '../util.js';
 import { post, ApiError } from '../api.js';
+import { artPickHtml } from '../layout.js';
 
 const shellHtml = (title, body) => `<div class="auth-card card"><div class="auth-logo">🏠</div><h1>${title}</h1>${body}</div>`;
 const errText = (x) => (x instanceof ApiError || x?.net ? x.message : '문제가 생겼어요. 다시 해 주세요.');
@@ -51,7 +52,7 @@ const PETS = [['ruby', '갈색 고양이', '/assets/cats/ruby-sit.webp'], ['crys
 const HOUSE_PICKS = [['pastel', '보라 집', '/assets/house-t.webp'], ['xmas', '크리스마스 집', '/assets/house-xmas-t.webp'], ['park', '놀이공원 집', '/assets/house-park-t.webp']];
 
 export async function register(el) {
-  const W = { loginId: '', password: '', password2: '', familyName: '우리집', role: 'mom', name: '', kids: [{ name: '', gender: '' }], pets: { ruby: false, crystal: false, yeoni: false }, petNames: { ruby: '', crystal: '', yeoni: '' }, petOwners: { ruby: '', crystal: '', yeoni: '' }, house: 'pastel' };
+  const W = { loginId: '', password: '', password2: '', familyName: '우리집', role: 'mom', name: '', kids: [{ name: '', gender: '', art: '' }], pets: { ruby: false, crystal: false, yeoni: false }, petNames: { ruby: '', crystal: '', yeoni: '' }, petOwners: { ruby: '', crystal: '', yeoni: '' }, house: 'pastel' };
   let step = 0;
   const dots = () => `<ol class="wiz-steps" aria-label="가입 단계">${STEPS.map((n, i) => `<li class="${i === step ? 'on' : i < step ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}><i>${i < step ? '✓' : i + 1}</i><span>${n}</span></li>`).join('')}</ol>`;
   const body = () => {
@@ -67,6 +68,7 @@ export async function register(el) {
     if (step === 2) return `<p class="muted center">아이의 이름과 성별을 알려 주세요 <small>(캐릭터 모습이 달라져요)</small></p>
       ${W.kids.map((k, i) => `<div class="kid-row"><label class="field grow">${i + 1}번째 아이<input name="kname${i}" value="${esc(k.name)}" maxlength="20" placeholder="이름"></label>
         <div class="seg" role="radiogroup" aria-label="${i + 1}번째 아이 성별">${[['boy', '남자아이'], ['girl', '여자아이']].map(([v, t]) => `<label class="seg-opt"><input type="radio" name="kgender${i}" value="${v}" ${k.gender === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+        <div class="field kid-art"><span class="small muted">캐릭터 <small>(안 골라도 돼요 · 나중에 설정에서 바꿀 수 있어요)</small></span>${artPickHtml(`kart${i}`, k.art)}</div>
         ${i > 0 ? `<button type="button" class="btn ghost small" data-rmkid="${i}" aria-label="${i + 1}번째 아이 빼기">✕</button>` : ''}</div>`).join('')}
       ${W.kids.length < MAX_WIZ_KIDS ? '<button type="button" class="btn ghost" id="addKid">+ 아이 추가</button>' : '<p class="small muted">더 필요하면 가입한 뒤 가족 탭에서 추가할 수 있어요 (최대 6명)</p>'}`;
     if (step === 3) return `<p class="muted center">집 안을 돌아다닐 반려동물을 골라 주세요 <small>(없어도 괜찮아요)</small></p>
@@ -82,7 +84,7 @@ export async function register(el) {
     const g = (n) => el.querySelector(`[name="${n}"]`);
     if (step === 0) { W.loginId = g('loginId').value.trim(); W.password = g('password').value; W.password2 = g('password2').value; }
     else if (step === 1) { W.familyName = g('familyName').value.trim(); W.role = el.querySelector('[name=role]:checked')?.value || 'mom'; W.name = g('name').value.trim(); }
-    else if (step === 2) W.kids = W.kids.map((_, i) => ({ name: g(`kname${i}`).value.trim(), gender: el.querySelector(`[name=kgender${i}]:checked`)?.value || '' }));
+    else if (step === 2) W.kids = W.kids.map((_, i) => ({ name: g(`kname${i}`).value.trim(), gender: el.querySelector(`[name=kgender${i}]:checked`)?.value || '', art: el.querySelector(`[name=kart${i}]:checked`)?.value || '' }));
     else if (step === 3) {
       W.pets = { ruby: false, crystal: false, yeoni: false, ...Object.fromEntries($$('[name=pet]:checked', el).map((c) => [c.value, true])) };
       for (const [id] of PETS) { const i = el.querySelector(`[name=pn_${id}]`); if (i) W.petNames[id] = i.value.trim(); const o = el.querySelector(`[name=po_${id}]`); if (o) W.petOwners[id] = o.value; }
@@ -107,7 +109,7 @@ export async function register(el) {
   function render() {
     el.innerHTML = shellHtml('새 가족 만들기', `${dots()}<form novalidate>${body()}<p class="form-err" role="alert" hidden></p>
       <div class="wiz-nav">${step > 0 ? '<button type="button" class="btn big" id="wizBack">이전</button>' : '<a class="btn ghost big" href="#/login">취소</a>'}<button class="btn primary big grow" type="submit">${step === STEPS.length - 1 ? '가족 만들기' : '다음'}</button></div></form>`);
-    $('#addKid', el)?.addEventListener('click', () => { save(); W.kids.push({ name: '', gender: '' }); render(); $$('[name^=kname]', el).at(-1)?.focus(); });
+    $('#addKid', el)?.addEventListener('click', () => { save(); W.kids.push({ name: '', gender: '', art: '' }); render(); $$('[name^=kname]', el).at(-1)?.focus(); });
     $$('[data-rmkid]', el).forEach((b) => b.addEventListener('click', () => { save(); W.kids.splice(Number(b.dataset.rmkid), 1); render(); }));
     $$('[name=role]', el).forEach((r) => r.addEventListener('change', () => { save(); render(); })); // 역할을 바꾸면 이름 안내 글이 바뀐다
     $$('[name=pet]', el).forEach((c) => c.addEventListener('change', () => { save(); render(); })); // 동물을 고르면 이름 칸이 나온다

@@ -1,6 +1,6 @@
 // 가족 구성에 따라 집·캐릭터·반려동물이 어떻게 놓일지 정하는 곳. (이름이 아니라 성별·역할·순서·가족이 고른 값으로만 정한다)
 import { S } from './api.js';
-import { HOUSES, lsGet } from './util.js';
+import { HOUSES, lsGet, esc } from './util.js';
 
 // ---- 캐릭터 그림 세트: public/assets/{chars,walk,act}/ 아래 파일 이름 ----
 // 남자아이는 yuel 세트, 여자아이는 yuha 세트를 쓴다. 남자아이가 둘 이상이면 둘째 남자아이부터는 boy2 세트(파란 후드 아이), 여자아이가 둘 이상이면 둘째 여자아이부터는 girl2 세트(보라 원피스)를 쓴다(새 캐릭터를 만들면 여기만 늘리면 된다).
@@ -16,6 +16,8 @@ export function kidGenderOf(kidId) {
   return kids[i]?.gender || (i === 1 ? 'girl' : 'boy');
 }
 export const ART_CHOICES = [['yuel', '남자 ①', '초록'], ['boy2', '남자 ②', '파랑'], ['yuha', '여자 ①', '분홍'], ['girl2', '여자 ②', '보라']]; // 설정에서 직접 고를 수 있는 캐릭터
+// 캐릭터 고르기 칸(가입 마법사·아이 추가·아이 수정에서 같이 쓴다). 라디오 이름은 name, 지금 값은 cur('' = 자동)
+export const artPickHtml = (name, cur = '') => `<div class="art-pick" role="radiogroup" aria-label="캐릭터"><label class="art-opt"><input type="radio" name="${esc(name)}" value="" ${!cur ? 'checked' : ''}><span class="art-auto">자동</span></label>${ART_CHOICES.map(([k, t, c]) => `<label class="art-opt"><input type="radio" name="${esc(name)}" value="${k}" ${cur === k ? 'checked' : ''}><img src="/assets/chars/face-${k}.webp" alt="${t} ${c}" draggable="false"><span><b>${t}</b><small>${c}</small></span></label>`).join('')}</div>`;
 export function kidArtKey(kidId) {
   const chosen = (S.info?.kids || []).find((k) => k.id === Number(kidId))?.art; // 설정에서 직접 고른 캐릭터가 먼저
   if (ART_CHOICES.some(([k]) => k === chosen)) return chosen;

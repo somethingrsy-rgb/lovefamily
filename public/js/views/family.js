@@ -2,7 +2,7 @@ import { $, $$, esc, DOW, lsGet, lsSet, wallPickerHtml, wallCur, housePickerHtml
 import { S, get, post, patch, del, put, bus, isDevice, isAdultNow } from '../api.js';
 import { avatar, toast, errToast, formSheet, confirmDialog, needAdult, photoPicker, openSheet, refreshApp, installApp } from '../ui.js';
 import { back } from '../common.js';
-import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG, ART_CHOICES } from '../layout.js';
+import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG, artPickHtml } from '../layout.js';
 import { recoveryBoxHtml, bindRecoveryCopy, ROLE_OPTS } from './auth.js';
 import { supplySheet } from './supplies.js';
 import * as routines from './routines.js';
@@ -66,7 +66,7 @@ function memberForm(m) {
     <div class="field"><span>얼굴 사진 <small class="muted">(배경이 투명한 PNG가 가장 예뻐요. 가족만 볼 수 있어요)</small></span><div id="facepp"></div><label class="check"><input type="checkbox" name="rmphoto"> <span>사진 지우고 이모지로 되돌리기</span></label></div>
     ${roomPickHtml(m)}
     ${m.kind === 'kid' ? `<div class="field"><span>성별 <small class="muted">(집 안 캐릭터가 달라져요)</small></span><div class="seg">${[['boy', '남자아이'], ['girl', '여자아이']].map(([v, t]) => `<label class="seg-opt"><input type="radio" name="gender" value="${v}" ${m.gender === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
-    <div class="field"><span>캐릭터 <small class="muted">(집 안·활동에 나오는 모습. 자동이면 성별·순서대로)</small></span><div class="art-pick"><label class="art-opt"><input type="radio" name="art" value="" ${!m.art ? 'checked' : ''}><span class="art-auto">자동</span></label>${ART_CHOICES.map(([k, t, c]) => `<label class="art-opt"><input type="radio" name="art" value="${k}" ${m.art === k ? 'checked' : ''}><img src="/assets/chars/face-${k}.webp" alt="${t} ${c}" draggable="false"><span><b>${t}</b>${c ? `<small>${c}</small>` : ''}</span></label>`).join('')}</div></div>
+    <div class="field"><span>캐릭터 <small class="muted">(집 안·활동에 나오는 모습. 자동이면 성별·순서대로)</small></span>${artPickHtml('art', m.art || '')}</div>
     <div class="field"><span>캐릭터 크기 <small class="muted">(100 = 기본 크기, 작게 하면 집 안에서 작게 보여요)</small></span><div class="size-pick"><input type="range" name="size" min="40" max="150" step="5" value="${m.size || 100}" aria-label="캐릭터 크기"><output>${m.size || 100}</output></div></div>
     <div class="field"><span>카드 색</span><div class="color-pick">${(S.info.kidColors || []).map((c) => `<label><input type="radio" name="color" value="${c}" ${c === m.color ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</div></div>` : ''}`;
 }
@@ -155,8 +155,8 @@ export async function mount(el) {
     }));
     $('#addkid', el)?.addEventListener('click', async () => {
       if (!(await needAdult())) return;
-      await run(() => formSheet({ title: '아이 추가', submit: '추가', html: '<label class="field">이름<input name="name" maxlength="20" required></label><div class="field"><span>성별 <small class="muted">(집 안 캐릭터가 달라져요)</small></span><div class="seg">' + [['boy', '남자아이'], ['girl', '여자아이']].map(([v, t]) => `<label class="seg-opt"><input type="radio" name="gender" value="${v}"><span>${t}</span></label>`).join('') + '</div></div><p class="small muted">추가한 뒤 할일(루틴)을 만들어 주세요.</p>',
-        onSubmit: (v) => { if (!v.gender) throw new Error('성별을 골라 주세요.'); return post('/api/kids', { name: v.name, gender: v.gender }); } }))();
+      await run(() => formSheet({ title: '아이 추가', submit: '추가', html: '<label class="field">이름<input name="name" maxlength="20" required></label><div class="field"><span>성별 <small class="muted">(집 안 캐릭터가 달라져요)</small></span><div class="seg">' + [['boy', '남자아이'], ['girl', '여자아이']].map(([v, t]) => `<label class="seg-opt"><input type="radio" name="gender" value="${v}"><span>${t}</span></label>`).join('') + '</div></div><div class="field"><span>캐릭터 <small class="muted">(안 골라도 돼요 · 나중에 바꿀 수 있어요)</small></span>' + artPickHtml('art', '') + '</div><p class="small muted">추가한 뒤 할일(루틴)을 만들어 주세요.</p>', cls: 'tall',
+        onSubmit: (v) => { if (!v.gender) throw new Error('성별을 골라 주세요.'); return post('/api/kids', { name: v.name, gender: v.gender, ...(v.art ? { art: v.art } : {}) }); } }))();
     });
     $('#chpw', el)?.addEventListener('click', run(() => formSheet({ title: '비밀번호 바꾸기', submit: '바꾸기',
       html: '<label class="field">지금 비밀번호<input name="oldPassword" type="password" autocomplete="current-password" required></label><label class="field">새 비밀번호 <small class="muted">(6자 이상)</small><input name="newPassword" type="password" autocomplete="new-password" required></label><label class="field">새 비밀번호 한 번 더<input name="newPassword2" type="password" autocomplete="new-password" required></label><p class="small muted">바꾸면 다른 기기의 로그인은 풀려요.</p>',
