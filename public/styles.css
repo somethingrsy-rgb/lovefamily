@@ -1041,3 +1041,14 @@ details.fold > summary h3 img.emo, .fold-btn h3 img.emo { width: 1.7rem; height:
 .page-card label.check, .page-card .field > span { font-size: .95rem; }
 .page-card .btn { font-size: .95rem; }
 .eg { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.7rem; height: 1.7rem; font-size: 1.35rem; line-height: 1; }
+.fold-grid { align-items: stretch; }
+.fold-grid > details.fold > summary, .fold-grid > .fold-btn { min-height: 44px; }
+@media (max-width: 520px) {
+  .fold-grid { gap: 8px; }
+  .fold-grid > .card { padding: 12px 10px; }
+  details.fold > summary h3, .fold-btn h3 { font-size: .9rem; gap: 5px; white-space: nowrap; }
+  details.fold > summary h3 img.emo, .fold-btn h3 img.emo, .eg { width: 1.4rem; height: 1.4rem; }
+  .eg { font-size: 1.1rem; }
+  .fold-grid > details.fold > summary { gap: 4px; }
+  details.fold > summary::after { width: 8px; height: 8px; margin-right: 2px; border-width: 2.5px; }
+}
