@@ -12,8 +12,8 @@ await call('POST','/api/posts',{title:'알림',body:'소풍'}); await call('POST
 await call('POST',`/api/kids/${k1}/wishes`,{name:'레고',price:30000}); await call('POST','/api/missions',{kidId:k1,title:'책 읽기',reward:1000});
 const ap = await call('GET','/api/approvals'); const rid = ap.pending?.[0]?.id;
 const { code } = await call('POST',`/api/kids/${k2}/pair-code`);
-const routes = ['/','/adult','/inbox','/routines','/stamps',`/stamps/${k1}`,'/family','/notebook','/calendar',rid?`/approve/${rid}`:null,`/money/${k1}`,'/family-activity'].filter(Boolean);
-const kidRoutes = ['/',`/kid/${k2}`,`/kid/${k2}/today`,`/kid/${k2}/wallet`,`/kid/${k2}/wishes`,`/kid/${k2}/talk`,`/kid/${k2}/inbox`,`/kid/${k2}/missions`,`/kid/${k2}/stamps`,`/kid/${k2}/timer`,`/kid/${k2}/supplies`,`/kid/${k2}/family`,'/me'];
+const routes = ['/','/adult','/inbox','/routines','/stamps',`/stamps/${k1}`,'/family','/notebook',rid?`/approve/${rid}`:null,`/money/${k1}`].filter(Boolean);
+const kidRoutes = ['/',`/kid/${k2}`,`/kid/${k2}/today`,`/kid/${k2}/wallet`,`/kid/${k2}/wishes`,`/kid/${k2}/talk`,`/kid/${k2}/inbox`,`/kid/${k2}/missions`,`/kid/${k2}/stamps`,`/kid/${k2}/timer`,`/kid/${k2}/supplies`,'/me'];
 const b = await chromium.launch();
 const issues = [];
 async function run(label, ctxOpts, setup, rs) {

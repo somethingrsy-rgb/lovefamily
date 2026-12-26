@@ -131,28 +131,10 @@ skew += toMidnight; app.settle();
 await ipad.reload(); await ipad.waitForSelector('.supplies .sup-chip');
 assert.match(await ipad.textContent('.supplies'), /오늘 챙길 것/);
 
-// 가족 활동: 아이가 고르고 → 어른이 확정 → 일정
-const park = await mom.call('POST', '/api/family-activities/options', { name: '공원 가기', icon: '🌳' });
-await mom.call('POST', '/api/family-activities/options', { name: '보드게임 하기', icon: '🎲' });
-await ipad.goto(`${base}/#/kid/${yuel}/family`); await ipad.waitForSelector('.opt-card');
-await ipad.click('.opt-card:has-text("공원 가기") [data-pick]');
-await ipad.waitForSelector('.opt-card.mine');
-await ipad.goto(`${base}/#/kid/${yuha}/family`); await ipad.waitForSelector('.opt-card');
-await ipad.click('.opt-card:has-text("공원 가기") [data-pick]');
-await ipad.waitForFunction(() => /둘 다 골랐어요/.test(document.body.innerText));
-await ipad.screenshot({ path: path.join(shots, '39-ipad-family-pick.png') });
-await ipad.goto(base + '/#/'); await ipad.waitForSelector('.famact');
-assert.match(await ipad.textContent('.famact'), /가족이 날짜를 정하고 있어요/);
-const d = new Date(Date.now() + skew + 9 * 3600e3 + 3 * 864e5).toISOString().slice(0, 10);
-await mom.call('POST', '/api/family-activities/plans', { optionId: park.id, date: d, time: '14:00' });
-await ipad.waitForFunction(() => /확정/.test(document.querySelector('.famact').innerText), null, { timeout: 8000 });
-await ipad.screenshot({ path: path.join(shots, '40-ipad-home-final.png'), fullPage: true });
-// 어른 화면(폰)
-await phone.goto(`${base}/#/family-activity`); await phone.waitForSelector('.opt-admin');
-await phone.screenshot({ path: path.join(shots, '41-phone-family-plan.png'), fullPage: true });
+// (가족 활동 기능은 화면에서 없앴어요)
 await phone.goto(`${base}/#/family`); await phone.waitForSelector('text=활동 설정');
 await phone.screenshot({ path: path.join(shots, '42-phone-family-settings.png'), fullPage: true });
-for (const hash of [`#/kid/${yuha}/supplies`, `#/kid/${yuha}/timer`, `#/kid/${yuha}/family`]) { await phone.goto(base + '/' + hash); await phone.waitForTimeout(600); assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, hash + ' 가로 스크롤'); }
+for (const hash of [`#/kid/${yuha}/supplies`, `#/kid/${yuha}/timer`]) { await phone.goto(base + '/' + hash); await phone.waitForTimeout(600); assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, hash + ' 가로 스크롤'); }
 await browser.close(); await app.close();
 if (errors.length) { console.error('브라우저 오류:\n' + errors.join('\n')); process.exit(1); }
 console.log('UI E2E 2 통과 · 스크린샷:', shots);

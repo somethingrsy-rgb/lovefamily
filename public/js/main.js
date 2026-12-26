@@ -19,7 +19,6 @@ import * as timerui from './views/timerui.js';
 import * as supplies from './views/supplies.js';
 import * as timetable from './views/timetable.js';
 import * as meals from './views/meals.js';
-import * as plan from './views/plan.js';
 import { startTimerManager } from './timers.js';
 import { syncPush } from './views/family.js';
 import { initReorder, decoratePage, applyLayout } from './reorder.js';
@@ -41,7 +40,6 @@ R('/meals', meals, { tab: 'meals' }); R('/timetable', timetable, { tab: 'timetab
 R('/stamps', stamps, { tab: 'stamps' }); R('/stamps/:kidId', stamps, { tab: 'stamps' });
 R('/family', family, { tab: 'family' });
 R('/notebook', notebook, { tab: 'family' }); R('/notebook/:postId', notebook, { tab: 'family' });
-R('/calendar', family.calendar, { tab: 'family' });
 R('/approve/:id', detail.approve, { tab: 'today', adult: true }); R('/money/:id', detail.money, { tab: 'today', adult: true });
 R('/messages/:kidId/:adultId', talk.adultThread, { tab: 'today', adult: true });
 R('/kid-chat/:a/:b', talk.kidChatView, { tab: 'today', adult: true }); R('/adult-chat/:otherId', talk.adultChat, { tab: 'today', adult: true });
@@ -54,8 +52,6 @@ R('/kid/:id/stamps', stamps, { tab: 'stamps', kid: true });
 R('/me', kidme, { tab: 'me' });
 R('/kid/:id/timer', timerui.timerPage, { tab: 'today', kid: true, nopin: true });
 R('/kid/:id/supplies', supplies.kidSupplies, { tab: 'today', kid: true, nopin: true });
-R('/kid/:id/family', plan.kidPick, { tab: 'today', kid: true, nopin: true });
-R('/family-activity', plan.adultPlan, { tab: 'family', adult: true });
 
 const PIGGY = '<img class="emo" src="/assets/money/piggy.webp" alt="" draggable="false">';
 const TABS = [['today', '/', '🏠', '우리집'], ['meals', '/meals', '🍽', '급식'], ['timetable', '/timetable', '📝', '시간표'], ['bank', '/bank', PIGGY, '통장'], ['family', '/family', '⚙️', '설정']];

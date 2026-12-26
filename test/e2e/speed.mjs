@@ -21,7 +21,7 @@ const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
 await pg.goto(base + '/#/login'); await pg.fill('input[name=loginId]', 'mom@t'); await pg.fill('input[name=password]', 'secret1'); await pg.click('button[type=submit]'); await pg.waitForSelector('.kid-card');
 await pg.waitForTimeout(800);
 
-const ROUTES = ['/meals', '/timetable', '/bank', '/stamps', '/family', '/notebook', '/calendar', '/routines', '/adult', '/inbox', '/family-activity',
+const ROUTES = ['/meals', '/timetable', '/bank', '/stamps', '/family', '/notebook', '/routines', '/adult', '/inbox',
   `/kid/${yuel}`, `/kid/${yuel}/today`, `/kid/${yuel}/timer`, `/kid/${yuel}/wallet`, `/kid/${yuel}/wishes`, `/kid/${yuel}/supplies`, `/kid/${yuel}/talk`, `/kid/${yuel}/inbox`, `/kid/${yuel}/missions`, `/kid/${yuel}/stamps`, `/kid/${yuel}/timetable`, `/kid/${yuel}/meals`];
 const go = async (r) => { await pg.evaluate((h) => { location.hash = h; }, '#' + r); };
 // 1) 처음 한 번씩 돌아본다(빠른 서버)

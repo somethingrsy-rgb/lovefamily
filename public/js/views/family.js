@@ -4,7 +4,6 @@ import { avatar, toast, errToast, formSheet, confirmDialog, needAdult, photoPick
 import { back } from '../common.js';
 import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG, artPickHtml } from '../layout.js';
 import { recoveryBoxHtml, bindRecoveryCopy, ROLE_OPTS } from './auth.js';
-import { supplySheet } from './supplies.js';
 import * as routines from './routines.js';
 
 // ---- 푸시 알림 ----
@@ -83,7 +82,7 @@ export async function mount(el) {
     const code = info.family.code;
     const myId = info.me?.id || S.elev?.memberId || null;
     el.innerHTML = `<header class="page-head"><h1>⚙️ 설정</h1></header>
-      <section class="card page-card"><h3>바로가기</h3><div class="big-grid three set-shortcuts"><a class="big-btn small" href="#/notebook"><span class="bi">📒</span><b>사진 알림장</b></a><a class="big-btn small" href="#/calendar"><span class="bi">📅</span><b>가족 달력</b></a><a class="big-btn small" href="#/adult"><span class="bi">🔑</span><b>어른 홈</b></a><a class="big-btn small" href="#/family-activity"><span class="bi">🎈</span><b>가족 활동</b></a><button class="big-btn small" id="addsup"><span class="bi">🎒</span><b>준비물 추가</b></button></div></section>
+      <section class="card page-card"><h3>바로가기</h3><div class="big-grid three set-shortcuts"><a class="big-btn small" href="#/notebook"><span class="bi">📒</span><b>사진 알림장</b></a><a class="big-btn small" href="#/adult"><span class="bi">🔑</span><b>어른 홈</b></a></div></section>
       <p class="set-group">가족</p>
       <details class="card page-card fold" data-fold="members"${fo('members')}><summary><h3>👪 우리 가족 · 방 선택</h3></summary><ul class="members">${[...info.adults, ...info.kids].map((m) => `<li>${avatar(m, 'md')}<div class="grow"><b>${esc(m.name)}</b><div class="small muted">${m.kind === 'kid' ? ({ boy: '아이 · 남자아이', girl: '아이 · 여자아이' })[m.gender] || '아이' : (Object.fromEntries(ROLE_OPTS))[m.role] || '어른'}${m.isGuardian ? ' · 부모님 권한' : ''}${m.kind === 'kid' && m.hasPin ? ' · 🔒' : ''}</div></div><div class="m-actions">${m.kind === 'adult' && m.id !== myId && !(info.me?.isGuardian || info.elevated?.isGuardian) ? `<button class="btn ghost small" data-room="${m.id}">방 선택</button>` : `<button class="btn ghost small" data-edit="${m.id}">수정</button>`}${m.kind === 'adult' && adult && m.id !== myId ? `<button class="btn ghost small" data-rmadult="${m.id}" aria-label="${esc(m.name)} 삭제">🗑 삭제</button>` : ''}${m.kind === 'kid' && adult ? `<button class="btn ghost small" data-pair="${m.id}">📱 폰 연결</button>` : ''}${m.kind === 'kid' ? `<button class="btn ghost small" data-pin="${m.id}">${m.hasPin ? '🔒 비번' : '🔓 비번'}</button>` : ''}</div></li>`).join('')}</ul>${adult && info.kids.length < 6 ? '<div class="row"><button class="btn ghost" id="addkid">+ 아이 추가</button></div>' : ''}</details>
       ${adult ? `<details class="card page-card fold" data-fold="pets"${fo('pets')}><summary><h3>🐾 반려동물</h3></summary><p class="muted small">동물마다 이름을 짓고, 집 그림에 보일지, 누가 돌볼지(주인)를 정해요. 주인은 어른도 아이도 될 수 있어요. 아이 주인은 아이 폰·거실 기기에서 간식·산책을 챙겨 줘요.</p>
@@ -143,7 +142,6 @@ export async function mount(el) {
         if (done) { window.location.hash = '#/'; location.reload(); }
       } catch (e) { errToast(e); }
     });
-    $('#addsup', el)?.addEventListener('click', () => supplySheet({}));
     $$('[data-pet-owner]', el).forEach((sel) => sel.addEventListener('change', async () => {
       if (!(await needAdult())) { await load(); return; }
       await run(() => put(`/api/pets/${sel.dataset.petOwner}/owner`, { kidId: sel.value ? Number(sel.value) : null }))();
@@ -212,32 +210,6 @@ export async function mount(el) {
   return { refresh: load, topics: ['family'] };
 }
 
-// ---- 가족 달력 ----
-export async function calendar(el) {
-  let month = S.info.today.slice(0, 7);
-  async function load() {
-    const c = await get(`/api/calendar?month=${month}`);
-    const [y, m] = month.split('-').map(Number);
-    const first = new Date(Date.UTC(y, m - 1, 1)); const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    const by = {}; c.schedule.forEach((s) => (by[s.date] ||= []).push(s));
-    const stampBy = {}; c.stamps.forEach((s) => (stampBy[s.date] ||= []).push(s.kidId));
-    el.innerHTML = `${back('/family', '가족 달력', !isDevice() || isAdultNow() ? '<button class="btn small primary" id="addev">+ 일정</button>' : '')}
-      <section class="card page-card"><div class="month-nav"><button class="btn ghost" data-m="-1" aria-label="이전 달">‹</button><h3>${y}년 ${m}월</h3><button class="btn ghost" data-m="1" aria-label="다음 달">›</button></div>
-      <div class="cal big">${DOW.map((d, i) => `<div class="cal-h ${i === 0 ? 'sun' : ''}">${d}</div>`).join('')}${'<div></div>'.repeat(first.getUTCDay())}${Array.from({ length: days }, (_, i) => { const date = `${month}-${String(i + 1).padStart(2, '0')}`; const list = by[date] || [];
-        return `<div class="cal-d ${date === S.info.today ? 'today' : ''}"><span>${i + 1}</span>${list.slice(0, 3).map((s) => `<small class="ev ${s.type}">${s.time ? esc(s.time) + ' ' : ''}${esc(s.title)}</small>`).join('')}${list.length > 3 ? `<small>+${list.length - 3}</small>` : ''}${(stampBy[date] || []).map((k) => `<i>${esc(S.info.kids.find((x) => x.id === k)?.avatar || '💮')}</i>`).join('')}</div>`; }).join('')}</div></section>
-      <section class="card page-card"><h3>이번 달 일정·준비물</h3>${c.schedule.length ? `<ul class="sched">${c.schedule.map((s) => `<li><span class="dot ${s.type}"></span><div><b>${shortDate(s.date)} ${s.time ? esc(s.time) + ' ' : ''}${esc(s.title)}</b>${s.kidName ? ` <span class="tag">${esc(s.kidName)}</span>` : ''}${s.supplies ? `<div class="small">🎒 ${esc(s.supplies)}</div>` : ''}${s.type === 'event' && (!isDevice() || isAdultNow()) ? ` <button class="btn ghost small" data-delev="${s.id}">삭제</button>` : ''}</div></li>`).join('')}</ul>` : '<p class="muted">일정이 없어요</p>'}</section>`;
-    el.onclick = async (e) => {
-      const nv = e.target.closest('[data-m]'); const dv = e.target.closest('[data-delev]');
-      try {
-        if (nv) { const n = new Date(Date.UTC(y, m - 1 + Number(nv.dataset.m), 1)); month = `${n.getUTCFullYear()}-${String(n.getUTCMonth() + 1).padStart(2, '0')}`; await load(); }
-        if (dv) { await del(`/api/events/${dv.dataset.delev}`); load(); }
-        if (e.target.id === 'addev') await formSheet({ title: '일정 추가', submit: '추가', html: `<label class="field">일정 이름<input name="title" maxlength="60" required></label><label class="field">날짜<input name="date" type="date" value="${S.info.today}" required></label><div class="field"><span>대상</span><div class="seg"><label class="seg-opt"><input type="radio" name="kidId" value="all" checked><span>모두</span></label>${S.info.kids.map((k) => `<label class="seg-opt"><input type="radio" name="kidId" value="${k.id}"><span>${esc(k.name)}</span></label>`).join('')}</div></div>`, onSubmit: async (v) => { await post('/api/events', { title: v.title, date: v.date, kidId: v.kidId }); load(); } });
-      } catch (x) { errToast(x); }
-    };
-  }
-  await load();
-  return { refresh: load, topics: ['calendar', 'posts'] };
-}
 void AV; void dateLabel;
 
 // 아이 폰 연결: 일회용 코드 만들기 + 연결된 폰 목록/해제

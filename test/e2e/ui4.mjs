@@ -100,21 +100,7 @@ await mp.goto(base + '/#/login');
 await mp.fill('input[name=loginId]', 'mom@t'); await mp.fill('input[name=password]', 'secret1');
 await mp.click('button[type=submit]');
 await mp.waitForSelector('.walker');
-await mp.goto(base + '/#/family'); await mp.waitForSelector('#addsup'); await mp.click('#addsup');
-await mp.waitForSelector('.icon-pick');
-assert.equal(await mp.$$eval('.sup-row select', (e) => e.length), 0, '글자 목록(select)은 더 없다');
-assert.ok(await mp.$('.icon-pick img.emo'), '아이콘 칸이 그림으로 보인다');
-await mp.click('.icon-pick');
-await mp.waitForSelector('.icon-grid');
-assert.equal(await mp.$$eval('.icon-grid .icon-opt img.emo', (e) => e.length), 12, '12개 아이콘이 모두 그림');
-await mp.screenshot({ path: path.join(shots, '62-supply-icons.png') });
-await mp.click('.icon-grid .icon-opt:nth-child(7)'); // 신발
-await mp.fill('input[name=nm0]', '실내화');
-await mp.click('button:has-text("등록")');
-await mp.waitForTimeout(800);
-const sup = await mom.call('GET', `/api/kids/${yuel}/supplies`);
-assert.ok(sup.some((s) => s.name === '실내화' && s.icon === '👟'), `고른 아이콘으로 저장: ${JSON.stringify(sup.map((s) => [s.name, s.icon]))}`);
-console.log('✓ 준비물 아이콘을 그림으로 골라 저장');
+// (설정의 '준비물 직접 추가'는 없앴어요)
 
 await browser.close(); await app.close();
 if (errors.length) { console.error('브라우저 오류:\n' + errors.join('\n')); process.exit(1); }
