@@ -44,6 +44,19 @@ await f.pg.goto(`${f.base}/#/`); await f.pg.waitForSelector('.kid-card'); await 
 const after = await f.pg.$$eval('.wk-img', (e) => e.map((x) => x.getAttribute('src')));
 assert.ok(after.includes('/assets/chars/boy2.webp'), after.join(','));
 console.log('✓ 설정에서 캐릭터 직접 고르기');
+// 캐릭터 크기: 딸을 70으로 → 집 안에서 70% 크기, 아들은 그대로(100)
+await f.pg.goto(`${f.base}/#/family`); await f.pg.waitForSelector('details[data-fold="members"] > summary');
+if (!(await f.pg.$eval('details[data-fold="members"]', (d) => d.open))) await f.pg.click('details[data-fold="members"] > summary');
+await f.pg.locator('li:has(b:text-is("딸")) [data-edit]').click(); await f.pg.waitForSelector('.size-pick input');
+await f.pg.$eval('.size-pick input', (e) => { e.value = '70'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+assert.equal(await f.pg.$eval('.size-pick output', (e) => e.value), '70', '슬라이더 옆 숫자가 바로 바뀐다');
+await f.pg.click('form button[type=submit]'); await f.pg.waitForSelector('.sheet-wrap', { state: 'detached' });
+await f.pg.goto(`${f.base}/#/`); await f.pg.waitForSelector('.kid-card'); await f.pg.waitForTimeout(800);
+const scales = await f.pg.$$eval('.walker.sz-kid', (e) => e.map((w) => ({ id: w.dataset.walker, ks: w.style.getPropertyValue('--ks'), h: w.querySelector('.wk-img').getBoundingClientRect().height })));
+const small = scales.find((s) => s.ks === '0.7'); const big = scales.find((s) => !s.ks);
+assert.ok(small && big, JSON.stringify(scales));
+assert.ok(small.h < big.h * 0.8, `70%는 작아야 한다: ${small.h} vs ${big.h}`);
+console.log('✓ 캐릭터 크기 조절');
 await f.app.close();
 await browser.close();
 assert.deepEqual(errors, [], errors.join(' | '));

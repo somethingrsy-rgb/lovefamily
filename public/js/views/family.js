@@ -58,13 +58,16 @@ function roomPickHtml(m) {
   return `<div class="field"><span>방 선택 <small class="muted">(한 방에 최대 ${ROOM_MAX}명까지)</small></span><div class="room-pick2"><img class="room-guide" src="/assets/room-guide.webp" alt="방 번호 안내 그림" draggable="false">
     <div class="room-nums"><label class="room-chip num base" style="order:0"><input type="radio" name="homeCell" value="" ${!m.homeCell ? 'checked' : ''}><span><b>기본 방</b></span></label>${ROOM_NUMS.map(chip).join('')}${legacy}</div></div></div>`;
 }
+// 크기 슬라이더를 움직이면 옆 숫자가 바로 바뀐다(화면 규칙상 html 안의 oninput 은 못 쓴다)
+document.addEventListener('input', (e) => { if (e.target.matches?.('.size-pick input[type=range]')) e.target.nextElementSibling.value = e.target.value; });
 function memberForm(m) {
   return `<label class="field">이름<input name="name" maxlength="20" value="${esc(m.name)}" required></label>
     <div class="field"><span>아바타</span><div class="icon-pick">${(S.info.avatars || []).map((a) => `<label><input type="radio" name="avatar" value="${a}" ${a === m.avatar ? 'checked' : ''}><span>${a}</span></label>`).join('')}</div></div>
     <div class="field"><span>얼굴 사진 <small class="muted">(배경이 투명한 PNG가 가장 예뻐요. 가족만 볼 수 있어요)</small></span><div id="facepp"></div><label class="check"><input type="checkbox" name="rmphoto"> <span>사진 지우고 이모지로 되돌리기</span></label></div>
     ${roomPickHtml(m)}
     ${m.kind === 'kid' ? `<div class="field"><span>성별 <small class="muted">(집 안 캐릭터가 달라져요)</small></span><div class="seg">${[['boy', '남자아이'], ['girl', '여자아이']].map(([v, t]) => `<label class="seg-opt"><input type="radio" name="gender" value="${v}" ${m.gender === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
-    <div class="field"><span>캐릭터 <small class="muted">(집 안·활동에 나오는 모습. 자동이면 성별·순서대로)</small></span><div class="art-pick"><label class="art-opt"><input type="radio" name="art" value="" ${!m.art ? 'checked' : ''}><span class="art-auto">자동</span></label>${ART_CHOICES.map(([k, t]) => `<label class="art-opt"><input type="radio" name="art" value="${k}" ${m.art === k ? 'checked' : ''}><img src="/assets/chars/face-${k}.webp" alt="${t}" draggable="false"><span>${t}</span></label>`).join('')}</div></div>
+    <div class="field"><span>캐릭터 <small class="muted">(집 안·활동에 나오는 모습. 자동이면 성별·순서대로)</small></span><div class="art-pick"><label class="art-opt"><input type="radio" name="art" value="" ${!m.art ? 'checked' : ''}><span class="art-auto">자동</span></label>${ART_CHOICES.map(([k, t, c]) => `<label class="art-opt"><input type="radio" name="art" value="${k}" ${m.art === k ? 'checked' : ''}><img src="/assets/chars/face-${k}.webp" alt="${t} ${c}" draggable="false"><span><b>${t}</b>${c ? `<small>${c}</small>` : ''}</span></label>`).join('')}</div></div>
+    <div class="field"><span>캐릭터 크기 <small class="muted">(100 = 기본 크기, 작게 하면 집 안에서 작게 보여요)</small></span><div class="size-pick"><input type="range" name="size" min="40" max="150" step="5" value="${m.size || 100}" aria-label="캐릭터 크기"><output>${m.size || 100}</output></div></div>
     <div class="field"><span>카드 색</span><div class="color-pick">${(S.info.kidColors || []).map((c) => `<label><input type="radio" name="color" value="${c}" ${c === m.color ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</div></div>` : ''}`;
 }
 
@@ -183,7 +186,7 @@ export async function mount(el) {
         setTimeout(() => document.getElementById('facepp')?.appendChild(picker), 0);
         await run(() => formSheet({ title: `${m.name} 수정`, submit: '저장', cls: 'tall', html: memberForm(m), onSubmit: (v) => {
           if (picker.state.busy) throw new Error('사진을 올리는 중이에요. 잠깐만요.');
-          const body = { name: v.name, avatar: v.avatar, ...(v.color ? { color: v.color } : {}), ...(v.gender ? { gender: v.gender } : {}), ...(v.art !== undefined ? { art: v.art } : {}), homeCell: v.homeCell || null };
+          const body = { name: v.name, avatar: v.avatar, ...(v.color ? { color: v.color } : {}), ...(v.gender ? { gender: v.gender } : {}), ...(v.art !== undefined ? { art: v.art } : {}), ...(v.size ? { size: Number(v.size) } : {}), homeCell: v.homeCell || null };
           if (v.rmphoto === 'on') body.photoId = null; else if (picker.state.id) body.photoId = picker.state.id;
           return patch(`/api/members/${m.id}`, body);
         } }))(); }

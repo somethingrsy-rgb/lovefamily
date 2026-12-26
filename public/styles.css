@@ -912,9 +912,9 @@ details.fold > summary:focus-visible { outline: 3px solid var(--accent2); outlin
 @media (max-width: 520px) { .members .m-actions { flex: 1 1 100%; justify-content: flex-start; padding-left: 54px; } }
 /* 캐릭터 크기(폰 기준 높이): 아이 1·2 = 70px, 어른 = 78px, 셋째 이후 아이 = 65px. 집 그림 너비에 비례해서 커지고 줄어든다 */
 .walker.sz-kid > :not(.wk-shadow), .walker.sz-adult > :not(.wk-shadow), .walker.small > :not(.wk-shadow) { transform-origin: 50% 100%; }
-.walker.sz-kid > :not(.wk-shadow) { scale: .978; }
+.walker.sz-kid > :not(.wk-shadow) { scale: calc(.978 * var(--ks, 1)); }
 .walker.sz-adult > :not(.wk-shadow) { scale: 1.089; }
-.walker.small > :not(.wk-shadow) { scale: .908; }
+.walker.small > :not(.wk-shadow) { scale: calc(.908 * var(--ks, 1)); }
 /* 이름 옆 간식·산책 버튼: 작고 짧게(이름을 가리지 않는다). 여러 마리면 줄마다 이름과 함께 */
 .kid-pet-btns { gap: 6px; } .pet-bar-btn { font-size: .85rem; }
 /* 거실 기기: 카드가 좁아서(반쪽 폭) 이름 옆 버튼을 더 작게 */
@@ -1017,3 +1017,7 @@ details.fold > summary:focus-visible { outline: 3px solid var(--accent2); outlin
 .art-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .art-opt { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; border: 2px solid transparent; background: var(--card2); font-size: .8rem; text-align: center; cursor: pointer; }
 .art-opt input { position: absolute; opacity: 0; } .art-opt img { width: 56px; height: 56px; object-fit: contain; } .art-opt .art-auto { display: grid; place-items: center; width: 56px; height: 56px; font-weight: 700; }
 .art-opt:has(input:checked) { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 18%, var(--card)); } .art-opt:has(input:focus-visible) { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* 설정: 캐릭터 이름표(두 줄)와 크기 조절 */
+.art-opt span { display: grid; gap: 0; line-height: 1.2; } .art-opt span b { font-size: .85rem; } .art-opt span small { color: var(--muted); font-size: .75rem; }
+.size-pick { display: flex; align-items: center; gap: 12px; } .size-pick input { flex: 1; } .size-pick output { min-width: 3ch; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
