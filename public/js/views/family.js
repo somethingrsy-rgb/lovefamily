@@ -2,7 +2,7 @@ import { $, $$, esc, DOW, lsGet, lsSet, wallPickerHtml, wallCur, housePickerHtml
 import { S, get, post, patch, del, put, bus, isDevice, isAdultNow } from '../api.js';
 import { avatar, toast, errToast, formSheet, confirmDialog, needAdult, photoPicker, openSheet, refreshApp, installApp } from '../ui.js';
 import { back } from '../common.js';
-import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG } from '../layout.js';
+import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG, ART_CHOICES } from '../layout.js';
 import { recoveryBoxHtml, bindRecoveryCopy, ROLE_OPTS } from './auth.js';
 import { supplySheet } from './supplies.js';
 import * as routines from './routines.js';
@@ -64,6 +64,7 @@ function memberForm(m) {
     <div class="field"><span>얼굴 사진 <small class="muted">(배경이 투명한 PNG가 가장 예뻐요. 가족만 볼 수 있어요)</small></span><div id="facepp"></div><label class="check"><input type="checkbox" name="rmphoto"> <span>사진 지우고 이모지로 되돌리기</span></label></div>
     ${roomPickHtml(m)}
     ${m.kind === 'kid' ? `<div class="field"><span>성별 <small class="muted">(집 안 캐릭터가 달라져요)</small></span><div class="seg">${[['boy', '남자아이'], ['girl', '여자아이']].map(([v, t]) => `<label class="seg-opt"><input type="radio" name="gender" value="${v}" ${m.gender === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+    <div class="field"><span>캐릭터 <small class="muted">(집 안·활동에 나오는 모습. 자동이면 성별·순서대로)</small></span><div class="art-pick"><label class="art-opt"><input type="radio" name="art" value="" ${!m.art ? 'checked' : ''}><span class="art-auto">자동</span></label>${ART_CHOICES.map(([k, t]) => `<label class="art-opt"><input type="radio" name="art" value="${k}" ${m.art === k ? 'checked' : ''}><img src="/assets/chars/face-${k}.webp" alt="${t}" draggable="false"><span>${t}</span></label>`).join('')}</div></div>
     <div class="field"><span>카드 색</span><div class="color-pick">${(S.info.kidColors || []).map((c) => `<label><input type="radio" name="color" value="${c}" ${c === m.color ? 'checked' : ''}><span style="background:${c}"></span></label>`).join('')}</div></div>` : ''}`;
 }
 
@@ -182,7 +183,7 @@ export async function mount(el) {
         setTimeout(() => document.getElementById('facepp')?.appendChild(picker), 0);
         await run(() => formSheet({ title: `${m.name} 수정`, submit: '저장', cls: 'tall', html: memberForm(m), onSubmit: (v) => {
           if (picker.state.busy) throw new Error('사진을 올리는 중이에요. 잠깐만요.');
-          const body = { name: v.name, avatar: v.avatar, ...(v.color ? { color: v.color } : {}), ...(v.gender ? { gender: v.gender } : {}), homeCell: v.homeCell || null };
+          const body = { name: v.name, avatar: v.avatar, ...(v.color ? { color: v.color } : {}), ...(v.gender ? { gender: v.gender } : {}), ...(v.art !== undefined ? { art: v.art } : {}), homeCell: v.homeCell || null };
           if (v.rmphoto === 'on') body.photoId = null; else if (picker.state.id) body.photoId = picker.state.id;
           return patch(`/api/members/${m.id}`, body);
         } }))(); }

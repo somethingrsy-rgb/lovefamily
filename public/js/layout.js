@@ -15,7 +15,10 @@ export function kidGenderOf(kidId) {
   const i = kids.findIndex((k) => k.id === Number(kidId));
   return kids[i]?.gender || (i === 1 ? 'girl' : 'boy');
 }
+export const ART_CHOICES = [['yuel', '남자 ①'], ['boy2', '남자 ②'], ['yuha', '여자']]; // 설정에서 직접 고를 수 있는 캐릭터
 export function kidArtKey(kidId) {
+  const chosen = (S.info?.kids || []).find((k) => k.id === Number(kidId))?.art; // 설정에서 직접 고른 캐릭터가 먼저
+  if (ART_CHOICES.some(([k]) => k === chosen)) return chosen;
   const g = kidGenderOf(kidId);
   if (g !== 'boy') return KID_ART[g];
   const boys = (S.info?.kids || []).filter((k) => kidGenderOf(k.id) === 'boy'); // 가족 탭 순서대로 남자아이끼리 센다

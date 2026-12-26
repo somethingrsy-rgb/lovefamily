@@ -1013,3 +1013,7 @@ details.fold > summary:focus-visible { outline: 3px solid var(--accent2); outlin
 .set-shortcuts .big-btn.small { min-height: 84px; padding: 8px 4px; border-radius: 16px; gap: 2px; }
 .set-shortcuts .big-btn.small .bi { font-size: 1.8rem; } .set-shortcuts .big-btn.small .bi img.emo { height: 1.8rem; }
 .set-shortcuts .big-btn.small b { font-size: .85rem; line-height: 1.2; text-align: center; word-break: keep-all; }
+/* 설정: 아이 캐릭터 고르기 */
+.art-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .art-opt { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; border: 2px solid transparent; background: var(--card2); font-size: .8rem; text-align: center; cursor: pointer; }
+.art-opt input { position: absolute; opacity: 0; } .art-opt img { width: 56px; height: 56px; object-fit: contain; } .art-opt .art-auto { display: grid; place-items: center; width: 56px; height: 56px; font-weight: 700; }
+.art-opt:has(input:checked) { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 18%, var(--card)); } .art-opt:has(input:focus-visible) { outline: 2px solid var(--accent2); outline-offset: 2px; }

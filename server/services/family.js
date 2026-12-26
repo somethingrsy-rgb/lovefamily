@@ -219,7 +219,7 @@ export function setKidPin(core, ctx, kidId, pin) {
 export function publicMember(m, ctx) {
   const o = { id: m.id, kind: m.kind, role: m.role, name: m.name, avatar: m.avatar, color: m.color, avatarUrl: m.avatar_photo_id ? `/api/photos/${m.avatar_photo_id}` : null, homeCell: HOME_CELLS.includes(m.home_cell) ? m.home_cell : null };
   if (m.kind === 'adult') o.isGuardian = !!m.is_guardian;
-  if (m.kind === 'kid') { o.gender = m.gender || null; o.hasPin = !!m.pin_hash; if (ctx) o.unlocked = ctx.kidUnlocked(m); }
+  if (m.kind === 'kid') { o.gender = m.gender || null; o.art = m.art || null; o.hasPin = !!m.pin_hash; if (ctx) o.unlocked = ctx.kidUnlocked(m); }
   return o;
 }
 
@@ -249,6 +249,8 @@ export function updateMember(core, ctx, memberId, b) {
   const avatar = b.avatar !== undefined ? text(b.avatar, '아바타', { max: 8 }) : m.avatar;
   const color = b.color !== undefined ? (/^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : (() => { throw err(400, 'bad_color', '색 형식이 올바르지 않아요.'); })()) : m.color;
   const gender = b.gender !== undefined && m.kind === 'kid' ? oneOf(b.gender, GENDERS, '성별') : m.gender;
+  // 집 안 캐릭터를 직접 고르기(비우면 자동: 성별·순서대로). 그림이 있는 캐릭터만
+  const art = b.art !== undefined && m.kind === 'kid' ? (b.art === '' || b.art === null ? null : oneOf(b.art, ['yuel', 'boy2', 'yuha'], '캐릭터')) : m.art;
   let homeCell = m.home_cell;
   if (b.homeCell !== undefined) {
     if (b.homeCell === null || b.homeCell === '') homeCell = null;
@@ -274,7 +276,7 @@ export function updateMember(core, ctx, memberId, b) {
       photo = ph.id;
     }
   }
-  core.run('UPDATE members SET name = ?, avatar = ?, color = ?, is_guardian = ?, avatar_photo_id = ?, gender = ?, home_cell = ? WHERE id = ?', name, avatar, color, guardian, photo, gender, homeCell, m.id);
+  core.run('UPDATE members SET name = ?, avatar = ?, color = ?, is_guardian = ?, avatar_photo_id = ?, gender = ?, home_cell = ?, art = ? WHERE id = ?', name, avatar, color, guardian, photo, gender, homeCell, art, m.id);
   if (homeCell !== m.home_cell) { core.run('DELETE FROM walkers WHERE member_id = ?', m.id); core.refresh(ctx.familyId, 'walkers'); } // 방을 옮기면 새 방으로 걸어가 선다
   core.refresh(ctx.familyId, 'family', 'home');
   return publicMember(core.member(m.id), ctx);

@@ -33,6 +33,17 @@ await f.app.close();
 f = await family([{ name: '아들', gender: 'boy' }, { name: '딸', gender: 'girl' }], 'b@t');
 assert.ok(f.imgs.includes('/assets/chars/yuel.webp') && f.imgs.includes('/assets/chars/yuha.webp') && !f.imgs.some((s) => s.includes('boy2')), f.imgs.join(','));
 console.log('✓ 남자+여자: 예전 그대로');
+// 설정에서 직접 고르기: 아이 수정 창의 [캐릭터]에서 파란 후드 아이를 고르면 집 안 캐릭터가 바뀌고, 자동으로 되돌릴 수 있다
+await f.pg.goto(`${f.base}/#/family`); await f.pg.waitForSelector('details[data-fold="members"] > summary'); await f.pg.click('details[data-fold="members"] > summary');
+await f.pg.waitForSelector('[data-edit]');
+const editBtn = f.pg.locator('li:has(b:text-is("아들")) [data-edit]'); await editBtn.click();
+await f.pg.waitForSelector('.art-pick');
+assert.equal(await f.pg.$$eval('.art-opt', (e) => e.length), 4, '자동 + 캐릭터 3개');
+await f.pg.click('.art-opt:has(img[alt^="남자 ②"])'); await f.pg.click('form button[type=submit]'); await f.pg.waitForSelector('.sheet-wrap', { state: 'detached' });
+await f.pg.goto(`${f.base}/#/`); await f.pg.waitForSelector('.kid-card'); await f.pg.waitForTimeout(800);
+const after = await f.pg.$$eval('.wk-img', (e) => e.map((x) => x.getAttribute('src')));
+assert.ok(after.includes('/assets/chars/boy2.webp'), after.join(','));
+console.log('✓ 설정에서 캐릭터 직접 고르기');
 await f.app.close();
 await browser.close();
 assert.deepEqual(errors, [], errors.join(' | '));
