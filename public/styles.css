@@ -1052,3 +1052,10 @@ details.fold > summary h3 img.emo, .fold-btn h3 img.emo { width: 1.7rem; height:
   .fold-grid > details.fold > summary { gap: 4px; }
   details.fold > summary::after { width: 8px; height: 8px; margin-right: 2px; border-width: 2.5px; }
 }
+/* 설정 칸(닫힌 상태) 규격 통일: 같은 높이·여백·모서리 */
+.fold-grid > .card, #main details.fold.page-card:not([open]), #main .reset-card:not([open]) { box-sizing: border-box; min-height: 64px; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; border-radius: var(--r); margin: 0 0 8px; }
+.fold-grid > .card { margin: 0; }
+.fold-grid > .fold-btn { flex-direction: row; justify-content: flex-start; }
+.fold-grid > details[open] { padding: 12px 16px; justify-content: flex-start; }
+details.fold > summary { min-height: 44px; }
+@media (max-width: 520px) { .fold-grid > .card, #main details.fold.page-card:not([open]) { min-height: 60px; padding: 0 10px; } }
