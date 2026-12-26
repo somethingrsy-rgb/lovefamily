@@ -1059,3 +1059,10 @@ details.fold > summary h3 img.emo, .fold-btn h3 img.emo { width: 1.7rem; height:
 .fold-grid > details[open] { padding: 12px 16px; justify-content: flex-start; }
 details.fold > summary { min-height: 44px; }
 @media (max-width: 520px) { .fold-grid > .card, #main details.fold.page-card:not([open]) { min-height: 60px; padding: 0 10px; } }
+/* 설정 칸 높이 완전 통일(알림장 칸 기준) */
+:root { --box-h: 56px; }
+.fold-grid > .card, #main details.fold.page-card:not([open]), #main .reset-card:not([open]) { height: var(--box-h); min-height: var(--box-h); padding-top: 0; padding-bottom: 0; }
+.fold-grid > .fold-btn { height: var(--box-h); min-height: var(--box-h); }
+.fold-grid > details.fold:not([open]) > summary { min-height: 0; height: 100%; }
+.fold-grid > details[open], #main details.fold.page-card[open] { height: auto; }
+@media (max-width: 520px) { :root { --box-h: 56px; } .fold-grid > .card, #main details.fold.page-card:not([open]) { min-height: var(--box-h); } }
