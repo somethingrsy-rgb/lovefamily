@@ -108,13 +108,7 @@ assert.equal((await ipad.$$('.tp-card')).length, 0, '확인한 종료 알림은 
 const post = await mom.call('POST', '/api/posts', { title: '미술 시간 안내', body: '색종이와 풀', kidId: 'all' });
 await mom.call('POST', '/api/supplies', { postId: post.id, kidIds: [yuha], items: [{ name: '색종이', icon: '🟥' }, { name: '풀', icon: '🧴' }] });
 await mom.call('POST', '/api/supplies', { kidIds: [yuel, yuha], items: [{ name: '체육복', icon: '🎽' }] });
-await ipad.goto(base + '/#/'); await ipad.waitForSelector('.supplies .sup-chip');
-assert.match(await ipad.textContent('.supplies'), /내일 챙길 것.*0\/3 챙겼어요/s);
-await ipad.click('.sup-kid:has-text("유하") .sc-btn:has-text("색종이")');
-await ipad.waitForSelector('.toast.action');
-await ipad.waitForFunction(() => /1\/3 챙겼어요/.test(document.querySelector('.supplies').innerText));
-assert.match(await ipad.textContent('.sup-kid:has-text("유엘")'), /0\/1 챙겼어요/);
-await ipad.screenshot({ path: path.join(shots, '37-ipad-home-supplies.png'), fullPage: true });
+// (우리집 화면의 '챙길 것' 칸은 없앴어요)
 // 알림장 글에서 '준비물 추가' (어른 폰)
 await phone.goto(`${base}/#/notebook`); await phone.waitForSelector('[data-sup]');
 await phone.click('[data-sup]'); await phone.waitForSelector('.sheet:has-text("준비물 추가")');
@@ -128,8 +122,6 @@ await phone.click('.sheet:has-text("이미 등록된") [data-close]');
 const kstNow = new Date(Date.now() + skew + 9 * 3600e3);
 const toMidnight = Date.parse(new Date(Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate() + 1)).toISOString()) - (Date.now() + skew + 9 * 3600e3) + 30000;
 skew += toMidnight; app.settle();
-await ipad.reload(); await ipad.waitForSelector('.supplies .sup-chip');
-assert.match(await ipad.textContent('.supplies'), /오늘 챙길 것/);
 
 // (가족 활동 기능은 화면에서 없앴어요)
 await phone.goto(`${base}/#/family`); await phone.waitForSelector('text=활동 설정');

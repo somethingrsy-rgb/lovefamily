@@ -1,5 +1,5 @@
 import { $, $$, esc, dateLabel, timeLabel, kstParts, shortDate, lsGet, lsSet } from '../util.js';
-import { S, get, post, put, isDevice, isAdultNow, bus, boundKid } from '../api.js';
+import { S, get, post, isDevice, isAdultNow, bus, boundKid } from '../api.js';
 import { avatar, memberAvatar, toast, errToast, toastAction, openSheet, openPhoto } from '../ui.js';
 import { loadTimers } from '../timers.js';
 import { kidTimerHtml, bindDismiss } from './timerui.js';
@@ -57,20 +57,6 @@ function kidCard(k, i) {
     ${rem.length && k.day.status === 'open' ? `<ul class="rem-chips">${rem.slice(0, 3).map((n) => `<li>${esc(n)}</li>`).join('')}${rem.length > 3 ? `<li class="more">+${rem.length - 3}</li>` : ''}</ul>` : ''}
     <div class="stamp-mini" aria-label="도장 ${k.board.count}/${k.board.size}"><span>💮 도장 <b>${k.board.count}</b>/${k.board.size}</span><div class="bar thin"><i style="width:${(k.board.count / k.board.size) * 100}%"></i></div></div>
   </a>${petBtns(k)}${kidTimerHtml(k)}${kidLinks(k)}</article>`;
-}
-
-function suppliesHtml(list) {
-  return list.map((k) => `<div class="sup-kid" style="--kc:${esc(k.kidColor)}"><div class="sup-head">${memberAvatar(k.kidId, 'sm', { avatar: k.kidAvatar, color: k.kidColor })} <b>${esc(k.kidName)}</b></div>${k.cards.length ? k.cards.map((c) => `<div class="sup-card"><div class="small"><b>${esc(c.label)}</b> · ${c.checked}/${c.total} 챙겼어요</div>${c.allDone && !c.items.length ? '<div class="ok"><b>다 챙겼어요 ✅</b></div>' : ''}<div class="sup-chips">${c.items.map((i) => `<span class="sup-chip ${i.checked ? 'on' : ''}"><button class="sc-btn" data-sup="${i.id}" data-kid="${k.kidId}" data-checked="${i.checked ? 1 : 0}" aria-pressed="${i.checked}" aria-label="${esc(i.name)} ${i.checked ? '챙김' : '안 챙김'}">${i.checked ? '✔' : esc(i.icon)} ${esc(i.name)}</button>${i.photoUrl ? `<button class="sc-photo" data-photo="${esc(i.photoUrl)}" aria-label="알림장 사진 보기">📷</button>` : ''}</span>`).join('')}</div></div>`).join('') : '<p class="muted small">챙길 것이 없어요</p>'}</div>`).join('') || '<p class="muted">아이를 추가해 주세요</p>';
-}
-async function supplyClick(e) {
-  const b = e.target.closest('[data-sup]'); const ph = e.target.closest('[data-photo]');
-  if (ph) return openPhoto(ph.dataset.photo, '알림장 원본 사진');
-  if (!b) return;
-  const was = b.dataset.checked === '1'; const supId = b.dataset.sup; const kid = b.dataset.kid;
-  try {
-    await put(`/api/supplies/${supId}/kids/${kid}`, { checked: !was });
-    if (!was) toastAction('챙겼어요! 👍', '되돌리기', () => put(`/api/supplies/${supId}/kids/${kid}`, { checked: false }).catch(errToast));
-  } catch (x) { errToast(x); }
 }
 
 // ---- 우리 집 그림: 방마다 누를 수 있는 칸 (좌표는 house.webp 1086x1448 기준 %) ----
@@ -192,13 +178,9 @@ export async function mount(el) {
       <section class="kids" aria-label="아이들" data-rk="kids" data-section="1" data-rc="home.kids">${(kidPhone ? [...h.kids].sort((x, y) => (y.id === boundKid()) - (x.id === boundKid())) : h.kids).map((k) => kidCard(k, h.kids.indexOf(k))).join('') || '<p class="empty">아이를 추가해 주세요 (가족 탭)</p>'}</section>
       ${ah ? `<section class="adult-panel card" aria-label="내 할 일" data-rk="panel" data-section="1">${adultPanelHtml(ah)}</section>` : ''}
       <section class="lower" data-rk="lower" data-section="1" data-rc="home.lower">
-        <div class="panel card" data-rk="notes"><h3>💬 가족 한마디</h3><ul class="notes">${h.notes.map((n) => `<li><span class="n-av">${memberAvatar(n.authorId, 'sm', { avatar: n.authorAvatar || '🙂', color: '#e8e0f5' })}</span><div><b>${esc(n.authorName)}</b> ${esc(n.text)}</div></li>`).join('') || '<li class="muted">첫 한마디를 남겨 보세요</li>'}</ul>
-          <form class="note-form" novalidate><input name="text" maxlength="100" placeholder="${dev ? '아이를 고른 뒤 쓸 수 있어요' : '가족에게 한마디…'}" aria-label="가족 한마디" ${dev ? 'disabled' : ''}><button class="btn primary small" ${dev ? 'disabled' : ''}>남기기</button></form></div>
         <a class="panel card link" href="#/notebook" data-rk="notebook"><h3>📒 사진 알림장</h3><ul class="posts">${h.posts.map((x) => `<li>${x.pinned ? '📌 ' : ''}<b>${esc(x.title)}</b> <span class="tag">${esc(x.tag)}</span><span class="small muted"> ${shortDate(new Date(x.at + 9 * 3600e3).toISOString().slice(0, 10))}</span></li>`).join('') || '<li class="muted">아직 글이 없어요</li>'}</ul></a>
       </section>
-      <section class="lower2" data-rk="lower2" data-section="1" data-rc="home.lower2">
-        <div class="panel card supplies" data-rk="supplies"><h3>🎒 챙길 것</h3>${suppliesHtml(h.supplies)}</div>
-      </section></div></div>`;
+      </div></div>`;
     bindHouse($('.house-col', el), load, h);
     const col = $('.house-col', el);
     mountWalkers(col, h, {
@@ -222,13 +204,8 @@ export async function mount(el) {
         toast(b.dataset.petAct === 'snack' ? `${pn}에게 간식을 줬어요 🍪` : `${pn}랑 산책 가요 🌳`);
       } catch (x) { errToast(x); }
     }));
-    $('.supplies', el)?.addEventListener('click', supplyClick);
     if (ah) bindAdultPanel($('.adult-panel', el), load);
     $('#adultMenu', el)?.addEventListener('click', () => { location.hash = '#/adult'; });
-    $('.note-form', el)?.addEventListener('submit', async (e) => {
-      e.preventDefault(); const t = e.target.text.value.trim(); if (!t) return;
-      try { await post('/api/notes', { text: t }); toast('남겼어요'); load(); } catch (x) { errToast(x); }
-    });
   }
   // 빠른 첫 화면: 지난번 홈 내용이 있으면 바로 그려 두고(같은 사용자 유형일 때만), 새 내용은 뒤에서 받아 바꾼다
   { const c = lsGet('homeCache', null); if (c?.home && c.kid === (boundKid() || 0) && c.adult === (adultUser ? 1 : 0)) { try { draw(c.home, c.ah); } catch { /* 옛 형식이면 건너뛴다 */ } } }
