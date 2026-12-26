@@ -155,11 +155,6 @@ function bindHouse(root, reload, h) {
   });
 }
 
-function scheduleHtml(sch) {
-  if (!sch.length) return '<p class="muted">오늘 일정이 없어요</p>';
-  return `<ul class="sched">${sch.map((s) => `<li><span class="dot ${s.type}"></span><div><b>${s.time ? esc(s.time) + ' ' : ''}${esc(s.title)}</b>${s.kidName ? ` <span class="tag">${esc(s.kidName)}</span>` : ''}${s.type === 'due' ? ' <span class="tag due">제출·준비</span>' : ''}${s.supplies ? `<div class="small">🎒 ${esc(s.supplies)}</div>` : ''}</div></li>`).join('')}</ul>`;
-}
-
 export async function mount(el) {
   let timer;
   let lastSig = '';
@@ -197,7 +192,6 @@ export async function mount(el) {
       <section class="kids" aria-label="아이들" data-rk="kids" data-section="1" data-rc="home.kids">${(kidPhone ? [...h.kids].sort((x, y) => (y.id === boundKid()) - (x.id === boundKid())) : h.kids).map((k) => kidCard(k, h.kids.indexOf(k))).join('') || '<p class="empty">아이를 추가해 주세요 (가족 탭)</p>'}</section>
       ${ah ? `<section class="adult-panel card" aria-label="내 할 일" data-rk="panel" data-section="1">${adultPanelHtml(ah)}</section>` : ''}
       <section class="lower" data-rk="lower" data-section="1" data-rc="home.lower">
-        <div class="panel card" data-rk="schedule"><h3>📅 오늘 일정</h3>${scheduleHtml(h.schedule)}</div>
         <div class="panel card" data-rk="notes"><h3>💬 가족 한마디</h3><ul class="notes">${h.notes.map((n) => `<li><span class="n-av">${memberAvatar(n.authorId, 'sm', { avatar: n.authorAvatar || '🙂', color: '#e8e0f5' })}</span><div><b>${esc(n.authorName)}</b> ${esc(n.text)}</div></li>`).join('') || '<li class="muted">첫 한마디를 남겨 보세요</li>'}</ul>
           <form class="note-form" novalidate><input name="text" maxlength="100" placeholder="${dev ? '아이를 고른 뒤 쓸 수 있어요' : '가족에게 한마디…'}" aria-label="가족 한마디" ${dev ? 'disabled' : ''}><button class="btn primary small" ${dev ? 'disabled' : ''}>남기기</button></form></div>
         <a class="panel card link" href="#/notebook" data-rk="notebook"><h3>📒 사진 알림장</h3><ul class="posts">${h.posts.map((x) => `<li>${x.pinned ? '📌 ' : ''}<b>${esc(x.title)}</b> <span class="tag">${esc(x.tag)}</span><span class="small muted"> ${shortDate(new Date(x.at + 9 * 3600e3).toISOString().slice(0, 10))}</span></li>`).join('') || '<li class="muted">아직 글이 없어요</li>'}</ul></a>
