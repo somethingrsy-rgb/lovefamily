@@ -253,7 +253,7 @@ export function updateMember(core, ctx, memberId, b) {
   // 캐릭터 크기(%): 100 = 기본 크기. 아이만, 40~150
   let sizePct = m.size_pct;
   if (b.size !== undefined && m.kind === 'kid') { const n = Number(b.size); if (!Number.isInteger(n) || n < 40 || n > 150) throw err(400, 'bad_size', '크기는 40~150 사이 숫자로 정해 주세요.'); sizePct = n === 100 ? null : n; }
-  const art = b.art !== undefined && m.kind === 'kid' ? (b.art === '' || b.art === null ? null : oneOf(b.art, ['yuel', 'boy2', 'yuha'], '캐릭터')) : m.art;
+  const art = b.art !== undefined && m.kind === 'kid' ? (b.art === '' || b.art === null ? null : oneOf(b.art, ['yuel', 'boy2', 'yuha', 'girl2'], '캐릭터')) : m.art;
   let homeCell = m.home_cell;
   if (b.homeCell !== undefined) {
     if (b.homeCell === null || b.homeCell === '') homeCell = null;

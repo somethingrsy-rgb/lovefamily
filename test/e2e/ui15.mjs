@@ -29,16 +29,22 @@ assert.ok(f.imgs.includes('/assets/chars/yuel.webp') && f.imgs.includes('/assets
 for (const u of ['/assets/walk/boy2.webp', '/assets/chars/face-boy2.webp', '/assets/chars/boy2.webp']) assert.equal((await fetch(f.base + u)).status, 200, u);
 console.log('✓ 남자아이 둘: 첫째 yuel · 둘째 boy2');
 await f.app.close();
+// 여자아이 둘: 첫째 yuha, 둘째 girl2(보라 원피스)
+f = await family([{ name: '큰딸', gender: 'girl' }, { name: '작은딸', gender: 'girl' }], 'c@t');
+assert.ok(f.imgs.includes('/assets/chars/yuha.webp') && f.imgs.includes('/assets/chars/girl2.webp'), f.imgs.join(','));
+for (const u of ['/assets/walk/girl2.webp', '/assets/chars/face-girl2.webp', '/assets/chars/girl2.webp']) assert.equal((await fetch(f.base + u)).status, 200, u);
+console.log('✓ 여자아이 둘: 첫째 yuha · 둘째 girl2');
+await f.app.close();
 // 남자 + 여자: 예전 그대로(yuel, yuha)
 f = await family([{ name: '아들', gender: 'boy' }, { name: '딸', gender: 'girl' }], 'b@t');
-assert.ok(f.imgs.includes('/assets/chars/yuel.webp') && f.imgs.includes('/assets/chars/yuha.webp') && !f.imgs.some((s) => s.includes('boy2')), f.imgs.join(','));
+assert.ok(f.imgs.includes('/assets/chars/yuel.webp') && f.imgs.includes('/assets/chars/yuha.webp') && !f.imgs.some((s) => /boy2|girl2/.test(s)), f.imgs.join(','));
 console.log('✓ 남자+여자: 예전 그대로');
 // 설정에서 직접 고르기: 아이 수정 창의 [캐릭터]에서 파란 후드 아이를 고르면 집 안 캐릭터가 바뀌고, 자동으로 되돌릴 수 있다
 await f.pg.goto(`${f.base}/#/family`); await f.pg.waitForSelector('details[data-fold="members"] > summary'); await f.pg.click('details[data-fold="members"] > summary');
 await f.pg.waitForSelector('[data-edit]');
 const editBtn = f.pg.locator('li:has(b:text-is("아들")) [data-edit]'); await editBtn.click();
 await f.pg.waitForSelector('.art-pick');
-assert.equal(await f.pg.$$eval('.art-opt', (e) => e.length), 4, '자동 + 캐릭터 3개');
+assert.equal(await f.pg.$$eval('.art-opt', (e) => e.length), 5, '자동 + 캐릭터 4개');
 await f.pg.click('.art-opt:has(img[alt^="남자 ②"])'); await f.pg.click('form button[type=submit]'); await f.pg.waitForSelector('.sheet-wrap', { state: 'detached' });
 await f.pg.goto(`${f.base}/#/`); await f.pg.waitForSelector('.kid-card'); await f.pg.waitForTimeout(800);
 const after = await f.pg.$$eval('.wk-img', (e) => e.map((x) => x.getAttribute('src')));
