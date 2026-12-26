@@ -1066,3 +1066,5 @@ details.fold > summary { min-height: 44px; }
 .fold-grid > details.fold:not([open]) > summary { min-height: 0; height: 100%; }
 .fold-grid > details[open], #main details.fold.page-card[open] { height: auto; }
 @media (max-width: 520px) { :root { --box-h: 56px; } .fold-grid > .card, #main details.fold.page-card:not([open]) { min-height: var(--box-h); } }
+/* 설정 칸 모서리: 살짝만 둥글게 */
+.fold-grid > .card, #main details.fold.page-card, #main .reset-card, #main .page-card.card { border-radius: 6px; }
