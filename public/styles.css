@@ -1021,3 +1021,11 @@ details.fold > summary:focus-visible { outline: 3px solid var(--accent2); outlin
 /* 설정: 캐릭터 이름표(두 줄)와 크기 조절 */
 .art-opt span { display: grid; gap: 0; line-height: 1.2; } .art-opt span b { font-size: .85rem; } .art-opt span small { color: var(--muted); font-size: .75rem; }
 .size-pick { display: flex; align-items: center; gap: 12px; } .size-pick input { flex: 1; } .size-pick output { min-width: 3ch; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* 설정: 접이식 칸을 2열로 배열(열면 한 줄 전체로 넓어져요) */
+.fold-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:12px}
+.fold-grid>.card,.fold-grid>.btn{margin:0;min-width:0}
+.fold-grid>details[open]{grid-column:1/-1}
+.fold-grid>.btn{min-height:52px}
+.fold-grid>details>summary h3{font-size:15px}
+.page-card.quad{padding:0;background:none;box-shadow:none;border:0}
