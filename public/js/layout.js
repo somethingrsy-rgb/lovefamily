@@ -3,8 +3,8 @@ import { S } from './api.js';
 import { HOUSES, lsGet } from './util.js';
 
 // ---- 캐릭터 그림 세트: public/assets/{chars,walk,act}/ 아래 파일 이름 ----
-// 남자아이는 yuel 세트, 여자아이는 yuha 세트를 쓴다(새 캐릭터를 만들면 여기만 늘리면 된다).
-export const KID_ART = { boy: 'yuel', girl: 'yuha' };
+// 남자아이는 yuel 세트, 여자아이는 yuha 세트를 쓴다. 남자아이가 둘 이상이면 둘째 남자아이부터는 boy2 세트(파란 후드 아이)를 쓴다(새 캐릭터를 만들면 여기만 늘리면 된다).
+export const KID_ART = { boy: 'yuel', boy2: 'boy2', girl: 'yuha' };
 // 어른은 엄마·아빠·할머니·할아버지 그림이 있고, 기타 어른은 그림이 없어 얼굴(사진·이모지) 동그라미로 보여 준다.
 export const ADULT_ART = { mom: 'mom', dad: 'dad', grandma: 'gma', grandpa: 'gpa' };
 export const adultArtKey = (role) => ADULT_ART[role] || null;
@@ -15,7 +15,12 @@ export function kidGenderOf(kidId) {
   const i = kids.findIndex((k) => k.id === Number(kidId));
   return kids[i]?.gender || (i === 1 ? 'girl' : 'boy');
 }
-export const kidArtKey = (kidId) => KID_ART[kidGenderOf(kidId)];
+export function kidArtKey(kidId) {
+  const g = kidGenderOf(kidId);
+  if (g !== 'boy') return KID_ART[g];
+  const boys = (S.info?.kids || []).filter((k) => kidGenderOf(k.id) === 'boy'); // 가족 탭 순서대로 남자아이끼리 센다
+  return boys.findIndex((k) => k.id === Number(kidId)) >= 1 ? KID_ART.boy2 : KID_ART.boy;
+}
 
 // ---- 집(3×3 칸): 0행 거실 / 1행 아이방 둘 + 도장방 / 2행 어른방 셋 ----
 // 기본 방: 아이는 순서대로 10·11번 방, 셋째 이후는 거실. 어른은 할머니·할아버지·기타=20(왼쪽), 엄마=21(가운데), 아빠=22(오른쪽).
