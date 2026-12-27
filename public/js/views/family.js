@@ -1,5 +1,5 @@
 import { $, $$, esc, DOW, lsGet, lsSet, wallPickerHtml, wallCur, housePickerHtml, shortDate, dateLabel } from '../util.js';
-import { S, get, post, patch, del, put, bus, isDevice, isAdultNow } from '../api.js';
+import { S, get, post, patch, del, put, bus, isDevice, isAdultNow, boundKid } from '../api.js';
 import { avatar, toast, errToast, formSheet, confirmDialog, needAdult, photoPicker, openSheet, refreshApp, installApp } from '../ui.js';
 import { back } from '../common.js';
 import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG, artPickHtml } from '../layout.js';
@@ -74,9 +74,9 @@ export async function mount(el) {
   const opened = new Set(); // 펼쳐 둔 설정 칸 (다시 그려도 유지)
   const fo = (k) => (opened.has(k) ? ' open' : '');
   async function load() {
-    const dev = isDevice(); const adult = !dev || isAdultNow();
+    const dev = isDevice(); const real = !dev || isAdultNow(); const adult = real || !boundKid(); // 거실 기기는 어른 확인 전에도 전체 설정 칸을 보여 주고, 바꾸는 순간에만 비밀번호를 물어요
     // 서로 기다릴 필요 없는 조회는 한꺼번에(세 번 차례로 기다리던 것을 한 번에)
-    const [me, ps, acts] = await Promise.all([get('/api/me'), adult ? pushState().catch(() => ({ s: 'unsupported', msg: '' })) : null, adult ? get('/api/activities').catch(() => []) : []]);
+    const [me, ps, acts] = await Promise.all([get('/api/me'), adult ? pushState().catch(() => ({ s: 'unsupported', msg: '' })) : null, adult ? get('/api/activities', { noPrompt: true }).catch(() => []) : []]);
     S.info = me; const info = S.info;
     const theme = (lsGet('theme', 'light') === 'dark' ? 'dark' : 'light');
     const code = info.family.code;
