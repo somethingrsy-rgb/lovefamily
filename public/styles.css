@@ -1073,3 +1073,4 @@ details.fold > summary { min-height: 44px; }
 :root { --r: 6px; }
 .card, .panel, .btn, .btn.small, .btn.big, .big-btn, .big-btn.small, .tab, .seg, .seg-opt span, .sheet, .modal, .toast, .field input, .field select, .field textarea, input:not([type=checkbox]):not([type=radio]), select, textarea, .kid-card, .status-btn, .meal-card, .stat-card { border-radius: 6px; }
 .btn.small, .tab.on { border-radius: 6px; }
+.howto { padding-left: 1.2em; line-height: 1.6; } .howto li { margin-bottom: 10px; } .howto blockquote { margin: 6px 0 0; padding: 8px 10px; background: rgba(138,108,240,.1); border-radius: 6px; font-size: .9rem; }
