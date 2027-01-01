@@ -293,7 +293,7 @@ function overlay(html, ms, cls = '') {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = html;
   layer().appendChild(el);
-  setTimeout(() => el.classList.add('out'), ms - 300);
+  setTimeout(() => el.classList.add("out"), ms - 340);
   setTimeout(() => el.remove(), ms);
 }
 // 도장 그림은 미리 읽어 둔다: 처음 찍을 때 그림을 받느라 끊기지 않게

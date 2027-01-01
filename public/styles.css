@@ -1094,3 +1094,22 @@ details.fold > summary { min-height: 44px; }
 @keyframes lf-bounce { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-9px); } 40% { transform: translateY(0); } 55% { transform: translateY(-4px); } 70% { transform: translateY(0); } }
 .auth-links .bounce { display: inline-block; font-weight: 800; animation: lf-bounce 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .auth-links .bounce { animation: none; } }
+
+/* 도장 연출 다듬기: ① 도장이 올라갈 때 속도가 끊기던 구간을 한 번에 이어서 올라가게 ② 나갈 때 화면을 한 번에 부드럽게 흐리게 ③ 자국·동그라미 가장자리가 흐릿해지지 않게 */
+@keyframes stampslam {
+  0% { transform: translate3d(0, -340px, 0) rotate(-12deg); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .85, .55); }
+  7% { opacity: 1; }
+  33% { transform: translate3d(0, 8px, 0) rotate(0) scale(1.03, .95); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  38% { transform: translate3d(0, -7px, 0) rotate(0) scale(.99, 1.02); animation-timing-function: ease-in-out; }
+  45% { transform: translate3d(0, 4px, 0) rotate(0) scale(1); }
+  56% { transform: translate3d(0, 4px, 0) rotate(0) scale(1); animation-timing-function: cubic-bezier(.4, 0, .8, .55); }
+  88% { transform: translate3d(0, -340px, 0) rotate(-12deg); opacity: 1; }
+  100% { transform: translate3d(0, -340px, 0) rotate(-12deg); opacity: 0; }
+}
+.anim-overlay.out { opacity: 0; transition: none; animation: overlayout .32s ease-in both !important; }
+@keyframes overlayout { from { opacity: 1; } to { opacity: 0; } }
+.anim-overlay.out *, .anim-overlay.out { animation-play-state: running; }
+.anim-overlay.stamp-overlay.out .stamp-scene * , .anim-overlay.stamp-overlay.out .confetti { animation-play-state: paused !important; }
+.stamp-mark, .stamp-ring, .stamp-flash, .stamp-bang { will-change: auto; backface-visibility: visible; }
+.stamp-mark img { image-rendering: auto; transform: translateZ(0); }
+.stamp-tool { backface-visibility: hidden; -webkit-font-smoothing: antialiased; }
