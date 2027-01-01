@@ -1085,7 +1085,7 @@ details.fold > summary { min-height: 44px; }
 .coach-text b + br { display: none; }
 .coach-text b { display: block; font-size: 24px; font-weight: 400; line-height: 1.15; margin-bottom: 1px; }
 .coach-text.hot b { color: #ffb8b2; }
-.coach-skip, .coach-foot { position: absolute; top: calc(12px + env(safe-area-inset-top)); color: #fff; font: inherit; font-size: 19px; background: rgba(30,22,52,.88); border: 0; border-radius: 16px; padding: 5px 13px; }
+.coach-skip, .coach-foot { position: absolute; top: calc(34px + env(safe-area-inset-top)); color: #fff; font: inherit; font-size: 19px; background: rgba(30,22,52,.88); border: 0; border-radius: 16px; padding: 5px 13px; }
 .coach-skip { right: 12px; cursor: pointer; }
 .coach-foot { left: 12px; }
 /* 바탕화면 설치 버튼은 늘 빨간 테두리로 강조 */

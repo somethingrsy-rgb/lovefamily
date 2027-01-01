@@ -102,7 +102,7 @@ function start(name, { force = false } = {}) {
     const tw = Math.min(300, W - 28);
     const probe = document.createElement('div'); probe.className = 'coach-text'; probe.style.cssText = `visibility:hidden;left:0;top:0;max-width:${tw}px`; probe.innerHTML = s.text; root.replaceChildren(probe);
     const th = probe.offsetHeight; const bw = probe.offsetWidth;
-    const GAP = 44; const TOP = 64; const BOT = 56; // 화살표가 지나갈 틈, 위(건너뛰기)·아래(진행 표시) 여유
+    const GAP = 44; const TOP = 88; const BOT = 56; // 화살표가 지나갈 틈, 위(건너뛰기)·아래(진행 표시) 여유
     const roomBelow = H - BOT - (y + h + GAP); const roomAbove = y - GAP - TOP;
     const below = (roomBelow >= th && (roomAbove < th || r.y + r.height / 2 < H * 0.5)) || (roomBelow < th && roomAbove < th && roomBelow >= roomAbove);
     const ty = below ? y + h + GAP : y - GAP - th; // 설명 상자는 강조한 칸과 절대 겹치지 않는다
