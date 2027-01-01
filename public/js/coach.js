@@ -17,6 +17,8 @@ const TOURS = {
     { sel: 'a[href="#/pair"]', text: T('어린이 핸드폰 연결', '어른이 먼저 가입하고 코드를 만든 뒤,<br>아이 핸드폰에서 그 코드로 연결해요.') },
   ],
   home: [
+    { sel: '[data-room=living]', text: T('거실', '건물에서 제일 위층이에요.<br>누르면 알림장이 나와요.') },
+    { sel: '.walker.sz-kid', text: T('아이', '한 번 누르고 가고 싶은 곳을 터치하면 이동해요.<br>두 번 누르면 아이 탭으로 넘어가요.') },
     { sel: '[data-tab=meals]', text: T('급식', '아이별 오늘 급식을 봐요.') },
     { sel: '[data-tab=timetable]', text: T('시간표', '요일별 과목과 준비물이에요.') },
     { sel: '[data-tab=bank]', text: T('통장', '용돈과 저금을 기록해요.') },
@@ -80,15 +82,20 @@ function start(name, { force = false } = {}) {
   const root = document.createElement('div');
   root.id = 'coach'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '사용 안내');
   document.body.appendChild(root);
-  const close = () => { root.remove(); running = false; window.removeEventListener('resize', draw); window.removeEventListener('hashchange', close); };
+  const close = () => { root.remove(); running = false; window.removeEventListener('resize', draw); window.removeEventListener('hashchange', close); window.removeEventListener('scroll', redraw, true); ro.disconnect(); clearInterval(settle); cancelAnimationFrame(raf); };
   const finish = () => { close(); mark(name); };
+  // 화면이 늦게 바뀌어도(스크롤바가 생기거나 내용이 뒤늦게 채워져도) 강조 테두리가 칸에 딱 맞도록 다시 그린다
+  let raf = 0; const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (running) draw(true); }); };
+  const ro = new ResizeObserver(redraw); const mainEl = document.getElementById('main'); if (mainEl) ro.observe(mainEl); ro.observe(document.documentElement);
+  const settle = setInterval(redraw, 500); // 혹시 놓친 변화도 0.5초마다 맞춘다
+  window.addEventListener('scroll', redraw, true);
   window.addEventListener('hashchange', close); // 다른 화면으로 가면 안내만 닫고(본 것으로 치지 않음) 다음에 다시 보여 준다
   const next = () => { i++; if (i >= steps.length) finish(); else draw(); };
 
-  function draw() {
+  function draw(again) {
     const s = steps[i]; const el = document.querySelector(s.sel);
-    if (!el) { next(); return; }
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (!el) { if (again !== true) next(); return; }
+    if (again !== true) el.scrollIntoView({ block: 'center', behavior: 'instant' });
     const r = el.getBoundingClientRect(); const W = innerWidth; const H = innerHeight;
     const pad = 6; const x = Math.max(4, r.x - pad); const y = Math.max(4, r.y - pad); const w = Math.min(W - 8, r.width + pad * 2); const h = r.height + pad * 2;
     const cx = x + w / 2;
@@ -108,11 +115,11 @@ function start(name, { force = false } = {}) {
       <marker id="cah" markerWidth="14" markerHeight="14" refX="7" refY="7" orient="auto"><path d="M2,2 L11,7 L2,12" stroke="${col}" stroke-width="2.6" fill="none" stroke-linecap="round"/></marker>
       <mask id="cm"><rect width="100%" height="100%" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#000"/></mask></defs>
       <rect width="100%" height="100%" fill="rgba(30,22,52,.66)" mask="url(#cm)"/>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${col}" stroke-width="${s.hot ? 3 : 2}"/>
+      <rect data-sel="${s.sel.replace(/"/g, "&quot;")}" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${col}" stroke-width="${s.hot ? 3 : 2}"/>
       <path d="M${ax},${ay} Q${(ax + bx) / 2 + (bx >= ax ? 10 : -10)},${(ay + by) / 2} ${bx},${by}" stroke="${col}" stroke-width="2" fill="none" stroke-linecap="round" marker-end="url(#cah)"/></svg>
       <div class="coach-text${s.hot ? ' hot' : ''}" style="left:${tx}px;top:${ty}px;max-width:${tw}px">${s.text}</div>
       <button class="coach-skip" type="button">건너뛰기</button>
-      <div class="coach-foot">눌러서 다음으로 &nbsp;·&nbsp; ${i + 1} / ${steps.length}</div>`;
+      <div class="coach-foot">${i + 1} / ${steps.length} · 눌러서 다음으로</div>`;
     root.querySelector('.coach-skip').onclick = (e) => { e.stopPropagation(); finish(); };
   }
   root.addEventListener('click', next);

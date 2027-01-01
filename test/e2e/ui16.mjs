@@ -16,8 +16,8 @@ assert.equal(await pg.$eval('#coachagain.bounce', (e) => getComputedStyle(e).ani
 await pg.click('.coach-skip'); await pg.click('#coachagain'); await pg.waitForSelector('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('한글'), '로그인 화면에서 다시 보기'); await pg.click('.coach-skip'); await pg.fill('input[name=loginId]', 'm@t'); await pg.fill('input[name=password]', 'secret1'); await pg.click('button[type=submit]');
 // 1) 우리집: 처음엔 자동으로 나오고, 누를 때마다 다음 컷
 console.log('login done'); await pg.waitForSelector('#coach', { timeout: 5000 }); console.log('coach up');
-assert.ok((await pg.textContent('.coach-text')).includes('급식'), '첫 컷은 급식 탭');
-await pg.click('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('시간표'));
+assert.ok((await pg.textContent('.coach-text')).includes('알림장'), '첫 컷은 거실(알림장)');
+await pg.click('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('급식'));
 await pg.click('.coach-skip'); assert.ok(!(await pg.$('#coach')), '건너뛰기로 닫힘');
 // 2) 다시 들어와도 안 나옴
 await pg.goto(base + '/#/meals'); await pg.waitForSelector('#coach'); await pg.click('.coach-skip'); await pg.goto(base + '/#/'); await pg.waitForTimeout(1500);
