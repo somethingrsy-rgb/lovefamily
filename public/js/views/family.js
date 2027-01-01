@@ -119,7 +119,7 @@ export async function mount(el) {
       </details>` : ''}
       ${adult ? `<details class="card page-card reset-card fold" data-fold="reset"${fo('reset')}><summary><h3>⚠️ 전체 리셋</h3></summary><p class="muted small">테스트하다 쌓인 기록을 한꺼번에 지워요. <b>도장·저금통·알림장·메시지·알림·타이머·준비물·일정</b>이 모두 사라지고 되돌릴 수 없어요. <b>할일·가족·얼굴 사진·활동 종류·설정</b>은 그대로 남아요.</p><button class="btn danger" id="resetall">🧹 전체 리셋</button></details>` : ''}
         <button class="card fold-btn" id="refresh"><h3><span class="eg">🔄</span>새로고침</h3></button><button class="card fold-btn" id="install"><h3><span class="eg">📲</span>바탕화면 설치</h3></button>
-      </div><p class="muted small center">화면이 이상하거나 새 기능이 안 보일 때는 새로고침, 앱처럼 바탕화면에서 열려면 설치를 눌러 주세요.</p><button class="btn mint wide" id="coachagain" type="button">📖 사용법 다시 보기</button><button class="btn ghost wide" id="logout">로그아웃</button><p class="muted small center">${dev ? '거실 공용 기기 모드' : '내 휴대폰 모드'} · 우리집 v1</p></section>
+      </div><p class="muted small center">화면이 이상하거나 새 기능이 안 보일 때는 새로고침, 앱처럼 바탕화면에서 열려면 설치를 눌러 주세요.</p><button class="btn mint wide" id="coachagain" type="button">📖 사용법 보기</button><button class="btn ghost wide" id="logout">로그아웃</button><p class="muted small center">${dev ? '거실 공용 기기 모드' : '내 휴대폰 모드'} · 우리집 v1</p></section>
       `;
     const loadRoutines = () => { const h = $('#routinesHost', el); if (h && !h.dataset.on) { h.dataset.on = '1'; routines.mount(h, { embedded: true }).catch(errToast); } };
     el.querySelectorAll('details.fold').forEach((d) => d.addEventListener('toggle', () => { d.open ? opened.add(d.dataset.fold) : opened.delete(d.dataset.fold); if (d.open && d.dataset.fold === 'routines') loadRoutines(); }));

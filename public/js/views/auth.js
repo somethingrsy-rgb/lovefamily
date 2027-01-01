@@ -1,5 +1,5 @@
 import { $, $$, esc, lsSet } from '../util.js';
-import { maybeCoach } from '../coach.js';
+import { maybeCoach, replayCoach } from '../coach.js';
 import { post, ApiError } from '../api.js';
 import { artPickHtml } from '../layout.js';
 
@@ -42,7 +42,9 @@ export async function login(el) {
     <p class="form-err" role="alert" hidden></p><button class="btn primary big wide" type="submit">로그인</button></form>
     <div class="auth-links"><a href="#/register" class="bounce">새 가족 만들기</a><a href="#/join">가족 코드로 참여</a></div>
     <div class="auth-links single"><a href="#/reset">비밀번호를 잊었어요</a></div>
-    <div class="auth-links"><a class="btn big wide" href="#/pair">📱 어린이 핸드폰 연결</a></div>`);
+    <div class="auth-links"><a class="btn big wide" href="#/pair">📱 어린이 핸드폰 연결</a></div>
+    <div class="auth-links single"><button type="button" class="btn ghost" id="coachagain">📖 사용법 보기</button></div>`);
+  $('#coachagain', el).addEventListener('click', replayCoach);
   maybeCoach('/login');
   bindForm(el, async (v) => { await post('/api/auth/login', { loginId: v.loginId, password: v.password, device: !!v.device }); await window.__app.afterLogin(); });
 }

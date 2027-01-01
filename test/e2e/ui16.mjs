@@ -13,7 +13,7 @@ await ctx.addInitScript(() => localStorage.setItem('coach-e2e', '1'));
 const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
 await pg.goto(base + '/#/login'); await pg.waitForSelector('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('한글'), '로그인 안내: 한글 아이디 OK');
 assert.equal(await pg.$eval('a.bounce', (e) => getComputedStyle(e).animationName), 'lf-bounce', '새 가족 만들기 통통 튐');
-await pg.click('.coach-skip'); await pg.fill('input[name=loginId]', 'm@t'); await pg.fill('input[name=password]', 'secret1'); await pg.click('button[type=submit]');
+await pg.click('.coach-skip'); await pg.click('#coachagain'); await pg.waitForSelector('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('한글'), '로그인 화면에서 다시 보기'); await pg.click('.coach-skip'); await pg.fill('input[name=loginId]', 'm@t'); await pg.fill('input[name=password]', 'secret1'); await pg.click('button[type=submit]');
 // 1) 우리집: 처음엔 자동으로 나오고, 누를 때마다 다음 컷
 console.log('login done'); await pg.waitForSelector('#coach', { timeout: 5000 }); console.log('coach up');
 assert.ok((await pg.textContent('.coach-text')).includes('급식'), '첫 컷은 급식 탭');
