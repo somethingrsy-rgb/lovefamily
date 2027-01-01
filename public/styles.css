@@ -1113,3 +1113,18 @@ details.fold > summary { min-height: 44px; }
 .stamp-mark, .stamp-ring, .stamp-flash, .stamp-bang { will-change: auto; backface-visibility: visible; }
 .stamp-mark img { image-rendering: auto; transform: translateZ(0); }
 .stamp-tool { backface-visibility: hidden; -webkit-font-smoothing: antialiased; }
+
+/* 도장: 새 그림(톱니 가장자리 자국·깨끗한 도장)에 맞춘 연출. 자국 둘레 동그라미는 그림에 이미 있어서 뺐다 */
+.stamp-ring { display: none; }
+.stamp-mark { bottom: 80px; width: 180px; height: 180px; margin-left: -90px; }
+.stamp-flash { bottom: 110px; }
+.stamp-tool { animation: stampslam 3s both; }
+@keyframes stampslam {
+  0% { transform: translate3d(0, -340px, 0) rotate(-12deg); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .85, .55); }
+  7% { opacity: 1; }
+  33% { transform: translate3d(0, 8px, 0) scale(1.03, .95); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  38% { transform: translate3d(0, -7px, 0) scale(.99, 1.02); }
+  45%, 54% { transform: translate3d(0, 4px, 0); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  66% { opacity: 1; }
+  92%, 100% { transform: translate3d(0, -340px, 0) rotate(-12deg); opacity: 0; }
+}
