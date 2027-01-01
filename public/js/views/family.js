@@ -5,6 +5,7 @@ import { back } from '../common.js';
 import { houseCur, petLabel, petEnabled, homeOf, ROOM_NUMS, ROOM_MAX, PET_IMG, artPickHtml } from '../layout.js';
 import { recoveryBoxHtml, bindRecoveryCopy, ROLE_OPTS } from './auth.js';
 import * as routines from './routines.js';
+import { replayCoach } from '../coach.js';
 
 // ---- 푸시 알림 ----
 const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
@@ -85,7 +86,7 @@ export async function mount(el) {
       <div class="fold-grid"><a class="card fold-btn" href="#/notebook"><h3>📒 알림장</h3></a><a class="card fold-btn" href="#/adult"><h3>🔑 어른 홈</h3></a></div>
       <p class="set-group">가족</p>
       <div class="fold-grid">
-      <details class="card page-card fold" data-fold="members"${fo('members')}><summary><h3>👪 가족 방선택</h3></summary><ul class="members">${[...info.adults, ...info.kids].map((m) => `<li>${avatar(m, 'md')}<div class="grow"><b>${esc(m.name)}</b><div class="small muted">${m.kind === 'kid' ? ({ boy: '아이 · 남자아이', girl: '아이 · 여자아이' })[m.gender] || '아이' : (Object.fromEntries(ROLE_OPTS))[m.role] || '어른'}${m.isGuardian ? ' · 부모님 권한' : ''}${m.kind === 'kid' && m.hasPin ? ' · 🔒' : ''}</div></div><div class="m-actions">${m.kind === 'adult' && m.id !== myId && !(info.me?.isGuardian || info.elevated?.isGuardian) ? `<button class="btn ghost small" data-room="${m.id}">방 선택</button>` : `<button class="btn ghost small" data-edit="${m.id}">수정</button>`}${m.kind === 'adult' && adult && m.id !== myId ? `<button class="btn ghost small" data-rmadult="${m.id}" aria-label="${esc(m.name)} 삭제">🗑 삭제</button>` : ''}${m.kind === 'kid' && adult ? `<button class="btn ghost small" data-pair="${m.id}">📱 폰 연결</button>` : ''}${m.kind === 'kid' ? `<button class="btn ghost small" data-pin="${m.id}">${m.hasPin ? '🔒 비번' : '🔓 비번'}</button>` : ''}</div></li>`).join('')}</ul>${adult && info.kids.length < 6 ? '<div class="row"><button class="btn ghost" id="addkid">+ 아이 추가</button></div>' : ''}</details>
+      <details class="card page-card fold" data-fold="members"${fo('members')}><summary><h3>👪 가족 방선택</h3></summary><ul class="members">${[...info.adults, ...info.kids].map((m) => `<li>${avatar(m, 'md')}<div class="grow"><b>${esc(m.name)}</b><div class="small muted">${m.kind === 'kid' ? ({ boy: '아이 · 남자아이', girl: '아이 · 여자아이' })[m.gender] || '아이' : (Object.fromEntries(ROLE_OPTS))[m.role] || '어른'}${m.isGuardian ? ' · 부모님 권한' : ''}${m.kind === 'kid' && m.hasPin ? ' · 🔒' : ''}</div></div><div class="m-actions">${m.kind === 'adult' && m.id !== myId && !(info.me?.isGuardian || info.elevated?.isGuardian) ? `<button class="btn ghost small" data-room="${m.id}">방 선택</button>` : `<button class="btn ghost small" data-edit="${m.id}">수정</button>`}${m.kind === 'adult' && adult && m.id !== myId ? `<button class="btn ghost small" data-rmadult="${m.id}" aria-label="${esc(m.name)} 삭제">🗑 삭제</button>` : ''}${m.kind === 'kid' && adult ? `<button class="btn ghost small" data-pair="${m.id}">📱 핸드폰 연결</button>` : ''}${m.kind === 'kid' ? `<button class="btn ghost small" data-pin="${m.id}">${m.hasPin ? '🔒 비번' : '🔓 비번'}</button>` : ''}</div></li>`).join('')}</ul>${adult && info.kids.length < 6 ? '<div class="row"><button class="btn ghost" id="addkid">+ 아이 추가</button></div>' : ''}</details>
       ${adult ? `<details class="card page-card fold" data-fold="pets"${fo('pets')}><summary><h3><span class="eg">🐾</span>반려동물</h3></summary><p class="muted small">동물마다 이름을 짓고, 집 그림에 보일지, 누가 돌볼지(주인)를 정해요. 주인은 어른도 아이도 될 수 있어요. 아이 주인은 아이 폰·거실 기기에서 간식·산책을 챙겨 줘요.</p>
         ${[['ruby', '갈색 고양이'], ['crystal', '하얀 고양이'], ['yeoni', '강아지']].map(([k, kind]) => `<div class="pet-block pet-card2"><img class="pet-pic" src="${PET_IMG[k]}" alt="" draggable="false"><div class="grow"><div class="pet-line"><b class="pet-title">${esc(petLabel(k))}</b><small class="muted">${kind}</small><button class="btn ghost small" data-pet-name="${k}">이름 짓기</button></div>
           <label class="check"><input type="checkbox" data-pet-toggle="${k}" ${info.family.pets?.[k] !== false ? 'checked' : ''}> <span>집 그림 안에 보이기</span></label>
@@ -117,8 +118,8 @@ export async function mount(el) {
         ${ps ? `<div class="field"><span>휴대폰 알림</span>${ps.s === 'on' ? '<p class="ok">✅ 이 기기에서 알림을 받고 있어요</p><div class="row gap wrap"><button class="btn" id="ptest">🔔 테스트 알림 보내기</button><button class="btn ghost" id="poff">알림 끄기</button></div><p class="small muted">앱을 닫거나 화면을 꺼도 알림이 와요. 안 오면 위 버튼으로 점검해 보세요.</p><details class="push-help"><summary>🔒 잠금 화면에 알림이 안 보여요</summary><ol class="small"><li>설정 → 알림 → <b>우리집</b>을 엽니다. (목록에 없으면 홈 화면 앱에서 먼저 알림을 켜 주세요)</li><li><b>알림 허용</b>을 켭니다.</li><li>알림 표시에서 <b>잠금 화면</b>, 알림 센터, 배너를 모두 체크합니다.</li><li>방해 금지·집중 모드가 켜져 있으면 알림이 숨겨져요. 이 앱을 허용 앱에 넣어 주세요.</li><li><b>안드로이드</b>: 설정 → 앱 → 우리집(또는 Chrome) → 알림에서 알림을 켜고, ‘잠금 화면’을 <b>모든 알림 내용 표시</b>로 바꿔 주세요. 중요도는 ‘소리 및 팝업’(긴급)이 좋아요. 배터리 설정에서 이 앱을 ‘제한 없음’으로 두면 앱을 닫아도 더 잘 와요.</li><li>위의 <b>테스트 알림</b> 버튼을 눌러 잠금 화면에 오는지 확인해요.</li></ol></details>' : ps.s === 'off' ? '<button class="btn primary" id="pon">🔔 알림 허용</button>' : `<p class="muted small">${esc(ps.msg)}</p>`}</div>` : (dev ? '<p class="muted small">이 기기에서 활동 알림(앱이 닫혀 있거나 잠겨 있을 때)을 받으려면 먼저 어른 확인(🔑)을 한 뒤 이 화면에서 알림을 허용해 주세요.</p><button class="btn ghost" id="adultMode">🔑 어른 확인</button>' : '')}
       </details>` : ''}
       ${adult ? `<details class="card page-card reset-card fold" data-fold="reset"${fo('reset')}><summary><h3>⚠️ 전체 리셋</h3></summary><p class="muted small">테스트하다 쌓인 기록을 한꺼번에 지워요. <b>도장·저금통·알림장·메시지·알림·타이머·준비물·일정</b>이 모두 사라지고 되돌릴 수 없어요. <b>할일·가족·얼굴 사진·활동 종류·설정</b>은 그대로 남아요.</p><button class="btn danger" id="resetall">🧹 전체 리셋</button></details>` : ''}
-        <button class="card fold-btn" id="refresh"><h3><span class="eg">🔄</span>새로고침</h3></button><button class="card fold-btn" id="install"><h3><span class="eg">📲</span>바탕화면</h3></button>
-      </div><p class="muted small center">화면이 이상하거나 새 기능이 안 보일 때는 새로고침, 앱처럼 바탕화면에서 열려면 설치를 눌러 주세요.</p><button class="btn ghost wide" id="logout">로그아웃</button><p class="muted small center">${dev ? '거실 공용 기기 모드' : '내 휴대폰 모드'} · 우리집 v1</p></section>
+        <button class="card fold-btn" id="refresh"><h3><span class="eg">🔄</span>새로고침</h3></button><button class="card fold-btn" id="install"><h3><span class="eg">📲</span>바탕화면 설치</h3></button>
+      </div><p class="muted small center">화면이 이상하거나 새 기능이 안 보일 때는 새로고침, 앱처럼 바탕화면에서 열려면 설치를 눌러 주세요.</p><button class="btn mint wide" id="coachagain" type="button">📖 사용법 다시 보기</button><button class="btn ghost wide" id="logout">로그아웃</button><p class="muted small center">${dev ? '거실 공용 기기 모드' : '내 휴대폰 모드'} · 우리집 v1</p></section>
       `;
     const loadRoutines = () => { const h = $('#routinesHost', el); if (h && !h.dataset.on) { h.dataset.on = '1'; routines.mount(h, { embedded: true }).catch(errToast); } };
     el.querySelectorAll('details.fold').forEach((d) => d.addEventListener('toggle', () => { d.open ? opened.add(d.dataset.fold) : opened.delete(d.dataset.fold); if (d.open && d.dataset.fold === 'routines') loadRoutines(); }));
@@ -172,6 +173,7 @@ export async function mount(el) {
       bindRecoveryCopy(sh.el, r.recoveryCode);
     }));
     $('#addact', el)?.addEventListener('click', run(() => formSheet({ title: '활동 추가', submit: '추가', html: '<label class="field">활동 이름<input name="name" maxlength="20" required></label><label class="field">아이콘<input name="icon" maxlength="4" value="⏱️"></label><label class="field">기본 시간(분)<input name="minutes" inputmode="numeric" value="30"></label>', onSubmit: (v) => post('/api/activities', { name: v.name, icon: v.icon, minutes: Number(v.minutes) }) })));
+    $('#coachagain', el)?.addEventListener('click', replayCoach);
     $('#refresh', el).onclick = (e) => refreshApp(e.currentTarget);
     $('#install', el).onclick = installApp;
     $('#logout', el).onclick = async () => { if (await confirmDialog('로그아웃할까요?')) window.__app.logout(); };
@@ -221,7 +223,7 @@ void AV; void dateLabel;
 async function pairSheet(kid) {
   const dev = await get(`/api/kids/${kid.id}/devices`);
   const sh = openSheet(`<h2>${avatar(kid, 'sm')} ${esc(kid.name)}의 휴대폰 연결</h2>
-    <p class="muted">${esc(kid.name)}의 폰에서 앱 주소를 열고 <b>‘아이 폰 연결’</b>을 눌러 아래 코드를 입력해요. 코드는 10분 동안, 한 번만 쓸 수 있어요.</p>
+    <p class="muted">${esc(kid.name)}의 폰에서 앱 주소를 열고 <b>‘어린이 핸드폰 연결’</b>을 눌러 아래 코드를 입력해요. 코드는 10분 동안, 한 번만 쓸 수 있어요.</p>
     <div class="code-box" id="pcode"><button class="btn primary big" id="mk">코드 만들기</button></div>
     <h3>연결된 폰</h3>
     <ul class="members" id="devs">${dev.length ? dev.map((d) => `<li><span>📱</span><div class="grow"><b>${esc(d.label)}</b><div class="small muted">${new Date(d.connectedAt + 9 * 3600e3).toISOString().slice(0, 10)} 연결${d.push ? ' · 알림 켜짐' : ''}</div></div><button class="btn ghost small" data-rev="${d.id}">연결 해제</button></li>`).join('') : '<li class="muted">아직 연결된 폰이 없어요</li>'}</ul>

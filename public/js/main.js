@@ -22,6 +22,7 @@ import * as meals from './views/meals.js';
 import { startTimerManager } from './timers.js';
 import { syncPush } from './views/family.js';
 import { initReorder, decoratePage, applyLayout } from './reorder.js';
+import { maybeCoach } from './coach.js';
 
 const app = document.getElementById('app');
 const routes = [];
@@ -159,6 +160,7 @@ async function render() {
     if (token !== navToken) { ctl?.destroy?.(); return; }
     current = ctl || null;
     main.focus({ preventScroll: true });
+    maybeCoach(path);
   } catch (e) {
     if (e instanceof ApiError && e.status === 401 && e.code === 'login_required') return;
     console.error(e); main.classList.remove('stale');
