@@ -34,7 +34,7 @@ const TOURS = {
     { sel: '.kid-tabs', text: T('아이 고르기', '고른 아이의 급식이 나와요.') },
   ],
   family: [
-    { sel: '#install', text: T('바탕화면 설치', '꼭 눌러 주세요. 설치해야 앱처럼 쓰고,<br>알림도 더 잘 옵니다.'), hot: true },
+    { sel: '#install', text: T('바탕화면 설치', '꼭 눌러 주세요.<br>설치해야 앱처럼 쓰고 알림도 잘 옵니다.'), hot: true },
     { sel: '#refresh', text: T('새로고침', '화면이 이상하거나 새 기능이 안 보일 때 눌러요.') },
     { sel: 'a[href="#/notebook"]', text: T('알림장', '학교 알림장을 사진으로 모아요.') },
     { sel: 'a[href="#/adult"]', text: T('어른 홈', '승인할 것과 어른 전용 메뉴가 있어요.') },
@@ -50,7 +50,7 @@ const TOURS = {
     { sel: '[data-fold=reset] > summary', text: T('전체 리셋', '쌓인 기록을 모두 지워요. 되돌릴 수 없어요.') },
   ],
   me: [
-    { sel: '#install', text: T('바탕화면 설치', '꼭 눌러 주세요. 설치해야 앱처럼 쓸 수 있어요.'), hot: true },
+    { sel: '#install', text: T('바탕화면 설치', '꼭 눌러 주세요.<br>설치해야 앱처럼 쓸 수 있어요.'), hot: true },
     { sel: '#refresh', text: T('새로고침', '화면이 이상할 때 눌러요.') },
   ],
 };
@@ -91,12 +91,17 @@ function start(name, { force = false } = {}) {
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     const r = el.getBoundingClientRect(); const W = innerWidth; const H = innerHeight;
     const pad = 6; const x = Math.max(4, r.x - pad); const y = Math.max(4, r.y - pad); const w = Math.min(W - 8, r.width + pad * 2); const h = r.height + pad * 2;
-    const below = r.y + r.height / 2 < H * 0.55; // 대상이 위쪽이면 설명은 아래, 아래쪽이면 위에
-    const ty = below ? Math.min(H - 150, y + h + 70) : Math.max(110, y - 70);
     const cx = x + w / 2;
-    const tw = Math.min(330, W - 28); const tx = Math.min(Math.max(14, cx - tw / 2), W - tw - 14);
-    const ax = tx + tw / 2; const ay = below ? ty - 24 : ty + 30;
-    const bx = Math.min(Math.max(x + 16, cx), x + w - 16); const by = below ? y + h + 6 : y - 6;
+    const tw = Math.min(300, W - 28);
+    const probe = document.createElement('div'); probe.className = 'coach-text'; probe.style.cssText = `visibility:hidden;left:0;top:0;max-width:${tw}px`; probe.innerHTML = s.text; root.replaceChildren(probe);
+    const th = probe.offsetHeight; const bw = probe.offsetWidth;
+    const GAP = 44; const TOP = 64; const BOT = 56; // 화살표가 지나갈 틈, 위(건너뛰기)·아래(진행 표시) 여유
+    const roomBelow = H - BOT - (y + h + GAP); const roomAbove = y - GAP - TOP;
+    const below = (roomBelow >= th && (roomAbove < th || r.y + r.height / 2 < H * 0.5)) || (roomBelow < th && roomAbove < th && roomBelow >= roomAbove);
+    const ty = below ? y + h + GAP : y - GAP - th; // 설명 상자는 강조한 칸과 절대 겹치지 않는다
+    const tx = Math.min(Math.max(14, cx - bw / 2), W - bw - 14);
+    const ax = Math.min(Math.max(tx + 20, cx), tx + bw - 20); const ay = below ? ty - 3 : ty + th + 3;
+    const bx = Math.min(Math.max(x + 16, ax), x + w - 16); const by = below ? y + h + 3 : y - 3;
     const col = s.hot ? '#ff5a4f' : '#fff';
     root.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">
       <defs>
@@ -104,8 +109,8 @@ function start(name, { force = false } = {}) {
       <mask id="cm"><rect width="100%" height="100%" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#000"/></mask></defs>
       <rect width="100%" height="100%" fill="rgba(30,22,52,.66)" mask="url(#cm)"/>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${col}" stroke-width="${s.hot ? 3 : 2}"/>
-      <path d="M${ax},${ay} Q${(ax + bx) / 2 + 24},${(ay + by) / 2} ${bx},${by}" stroke="${col}" stroke-width="2" fill="none" stroke-linecap="round" marker-end="url(#cah)"/></svg>
-      <div class="coach-text${s.hot ? ' hot' : ''}" style="left:${tx}px;top:${ty - 34}px;width:${tw}px">${s.text}</div>
+      <path d="M${ax},${ay} Q${(ax + bx) / 2 + (bx >= ax ? 10 : -10)},${(ay + by) / 2} ${bx},${by}" stroke="${col}" stroke-width="2" fill="none" stroke-linecap="round" marker-end="url(#cah)"/></svg>
+      <div class="coach-text${s.hot ? ' hot' : ''}" style="left:${tx}px;top:${ty}px;max-width:${tw}px">${s.text}</div>
       <button class="coach-skip" type="button">건너뛰기</button>
       <div class="coach-foot">눌러서 다음으로 &nbsp;·&nbsp; ${i + 1} / ${steps.length}</div>`;
     root.querySelector('.coach-skip').onclick = (e) => { e.stopPropagation(); finish(); };

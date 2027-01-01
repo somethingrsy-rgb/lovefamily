@@ -1081,8 +1081,9 @@ details.fold > summary { min-height: 44px; }
 @font-face { font-family: 'Gaegu'; src: url(/assets/fonts/gaegu-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2013-2026; }
 #coach { position: fixed; inset: 0; z-index: 99999; font-family: 'Gaegu', 'Nanum Pen Script', cursive, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #coach svg { position: absolute; inset: 0; }
-.coach-text { position: absolute; background: rgba(30,22,52,.88); padding: 10px 14px; border-radius: 10px; color: #fff; font-size: 21px; line-height: 1.35; text-align: center; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
-.coach-text b { display: block; font-size: 25px; font-weight: 400; margin-bottom: 2px; }
+.coach-text { position: absolute; background: rgba(30,22,52,.88); padding: 8px 14px 10px; border-radius: 10px; color: #fff; width: max-content; font-size: 20px; line-height: 1.2; letter-spacing: -.02em; word-spacing: -.12em; text-align: center; box-sizing: border-box; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.coach-text b + br { display: none; }
+.coach-text b { display: block; font-size: 24px; font-weight: 400; line-height: 1.15; margin-bottom: 1px; }
 .coach-text.hot b { color: #ffb8b2; }
 .coach-skip { position: absolute; right: 14px; top: calc(14px + env(safe-area-inset-top)); color: #fff; font: inherit; font-size: 19px; background: none; border: 0; padding: 6px 8px; cursor: pointer; opacity: .85; }
 .coach-foot { position: absolute; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom)); text-align: center; color: rgba(255,255,255,.85); font-size: 19px; }
