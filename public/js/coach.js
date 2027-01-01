@@ -92,8 +92,8 @@ function start(name, { force = false } = {}) {
     const below = r.y + r.height / 2 < H * 0.55; // 대상이 위쪽이면 설명은 아래, 아래쪽이면 위에
     const ty = below ? Math.min(H - 150, y + h + 70) : Math.max(110, y - 70);
     const cx = x + w / 2;
-    const tx = Math.min(Math.max(16, cx - 130), W - 276);
-    const ax = tx + 130; const ay = below ? ty - 24 : ty + 30;
+    const tw = Math.min(330, W - 28); const tx = Math.min(Math.max(14, cx - tw / 2), W - tw - 14);
+    const ax = tx + tw / 2; const ay = below ? ty - 24 : ty + 30;
     const bx = Math.min(Math.max(x + 16, cx), x + w - 16); const by = below ? y + h + 6 : y - 6;
     const col = s.hot ? '#ff3b30' : '#fff';
     root.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">
@@ -103,9 +103,9 @@ function start(name, { force = false } = {}) {
       <rect width="100%" height="100%" fill="rgba(35,25,60,.74)" mask="url(#cm)"/>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${col}" stroke-width="${s.hot ? 5 : 3}" stroke-dasharray="${s.hot ? '0' : '9 6'}" filter="url(#cwob)"/>
       <path d="M${ax},${ay} Q${(ax + bx) / 2 + 24},${(ay + by) / 2} ${bx},${by}" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#cah)" filter="url(#cwob)"/></svg>
-      <div class="coach-text${s.hot ? ' hot' : ''}" style="left:${tx}px;top:${ty - 34}px;width:260px">${s.text}</div>
+      <div class="coach-text${s.hot ? ' hot' : ''}" style="left:${tx}px;top:${ty - 34}px;width:${tw}px">${s.text}</div>
       <button class="coach-skip" type="button">건너뛰기 ✕</button>
-      <div class="coach-foot">화면을 누르면 다음 ▶ &nbsp;${steps.map((_, k) => (k === i ? '●' : '○')).join('')}</div>`;
+      <div class="coach-foot">화면을 누르면 다음 ▶ &nbsp;${i + 1} / ${steps.length}</div>`;
     root.querySelector('.coach-skip').onclick = (e) => { e.stopPropagation(); finish(); };
   }
   root.addEventListener('click', next);

@@ -1081,7 +1081,7 @@ details.fold > summary { min-height: 44px; }
 @font-face { font-family: 'Gaegu'; src: url(/assets/fonts/gaegu-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2013-2026; }
 #coach { position: fixed; inset: 0; z-index: 99999; font-family: 'Gaegu', 'Nanum Pen Script', cursive, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #coach svg { position: absolute; inset: 0; }
-.coach-text { position: absolute; color: #fff; font-size: 24px; line-height: 1.25; font-weight: 700; transform: rotate(-2.5deg); text-shadow: 0 2px 8px rgba(0,0,0,.55); text-align: center; }
+.coach-text { position: absolute; color: #fff; font-size: 22px; line-height: 1.25; font-weight: 700; transform: rotate(-2.5deg); text-shadow: 0 2px 8px rgba(0,0,0,.55); text-align: center; }
 .coach-text b { color: #ffe27a; font-weight: 700; }
 .coach-text.hot { color: #ffb3ae; font-size: 27px; } .coach-text.hot b { color: #fff; background: #ff3b30; padding: 0 6px; border-radius: 4px; }
 .coach-skip { position: absolute; right: 14px; top: calc(14px + env(safe-area-inset-top)); color: #fff; font: inherit; font-size: 20px; background: rgba(255,255,255,.12); border: 2px solid #fff; border-radius: 20px; padding: 2px 14px; cursor: pointer; }
