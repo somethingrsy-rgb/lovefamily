@@ -10,11 +10,13 @@ const weekdayStep = (date, dir) => { let d = addDays(date, dir); while ([0, 6].i
 const mondayOf = (date) => addDays(date, -((dowOf(date) + 6) % 7));
 const md = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
 
+const ASK = '첨부한 급식표에서 날짜(요일)와 음식 이름만 뽑아줘.\n급식이 있는 날마다 “날짜(요일) / 음식1, 음식2, 음식3” 형식으로 한 줄씩 정리해줘.\n음식 이름 옆 알레르기 번호와 에너지·단백질·칼슘·철 수치는 빼고, 메모장에서 열 수 있는 .txt 파일로 만들어줘.';
 const HOWTO = `<h2>급식표 사진을 메모장 파일로 정리하는 방법</h2>
 <ol class="howto">
 <li><b>급식표 사진 올리기</b><br>ChatGPT 등 AI에 급식표 사진이나 화면 캡처를 첨부해요. 날짜와 메뉴가 잘 보이도록 표 전체를 올려 주세요.</li>
-<li><b>아래 요청 문구를 복사해 보내기</b><blockquote>첨부한 급식표에서 날짜(요일)와 음식 이름만 뽑아줘.<br>급식이 있는 날마다 “날짜(요일) / 음식1, 음식2, 음식3” 형식으로 한 줄씩 정리해줘.<br>음식 이름 옆 알레르기 번호와 에너지·단백질·칼슘·철 수치는 빼고, 메모장에서 열 수 있는 .txt 파일로 만들어줘.</blockquote></li>
+<li><b>아래 요청 문구를 복사해 보내기</b> <button class="btn small mint" id="askCopy" type="button">복사</button><blockquote>첨부한 급식표에서 날짜(요일)와 음식 이름만 뽑아줘.<br>급식이 있는 날마다 “날짜(요일) / 음식1, 음식2, 음식3” 형식으로 한 줄씩 정리해줘.<br>음식 이름 옆 알레르기 번호와 에너지·단백질·칼슘·철 수치는 빼고, 메모장에서 열 수 있는 .txt 파일로 만들어줘.</blockquote></li>
 <li><b>파일 내려받기</b><br>답변에 첨부된 .txt 파일을 눌러 내려받고 메모장에서 열어요. 날짜와 메뉴가 원본과 맞는지 확인해 주세요.</li>
+<li><b>식단 넣기</b><br>첨부된 파일의 내용을 복사해서 <b>+ 식단 넣기</b>에 붙여넣어 주세요.</li>
 </ol>
 <p class="small muted">정리 예시</p>
 <p class="small">11/2(월) / 현미찹쌀밥, 근대콩나물된장국(건새우), 상추겉절이(자율), 오리불고기, 육원전, 배추김치, 샤인머스켓</p>
@@ -80,7 +82,11 @@ export async function mount(el, params) {
     $('#prev', el).addEventListener('click', () => go(weekdayStep(date, -1)));
     $('#next', el).addEventListener('click', () => go(weekdayStep(date, 1)));
     $$('[data-d]', el).forEach((b) => b.addEventListener('click', () => { date = b.dataset.d; draw(); }));
-    $('#howto', el)?.addEventListener('click', () => openSheet(HOWTO));
+    $('#howto', el)?.addEventListener('click', () => {
+      openSheet(HOWTO);
+      const b = document.getElementById('askCopy');
+      b?.addEventListener('click', () => { navigator.clipboard?.writeText(ASK).then(() => { b.textContent = '✅ 복사했어요'; }).catch(() => toast('길게 눌러 직접 복사해 주세요')); });
+    });
     $('#paste', el)?.addEventListener('click', async () => { if (await needAdult()) pasteSheet(); });
     $('#edit', el)?.addEventListener('click', async () => { if (await needAdult()) editSheet(); });
     const ma = $('#malert', el); const mt = $('#mtime', el);
