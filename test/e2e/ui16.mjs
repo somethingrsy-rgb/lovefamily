@@ -17,7 +17,7 @@ await pg.click('.coach-skip'); await pg.click('#coachagain'); await pg.waitForSe
 // 1) 우리집: 처음엔 자동으로 나오고, 누를 때마다 다음 컷
 console.log('login done'); await pg.waitForSelector('#coach', { timeout: 5000 }); console.log('coach up');
 assert.ok((await pg.textContent('.coach-text')).includes('알림장'), '첫 컷은 거실(알림장)');
-await pg.click('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('급식'));
+await pg.click('#coach'); assert.ok((await pg.textContent('.coach-text')).includes('아이'), '두 번째 컷은 아이 누르기');
 await pg.click('.coach-skip'); assert.ok(!(await pg.$('#coach')), '건너뛰기로 닫힘');
 // 2) 다시 들어와도 안 나옴
 await pg.goto(base + '/#/meals'); await pg.waitForSelector('#coach'); await pg.click('.coach-skip'); await pg.goto(base + '/#/'); await pg.waitForTimeout(1500);
