@@ -1090,5 +1090,5 @@ details.fold > summary { min-height: 44px; }
 #install { border: 3px solid #ff3b30 !important; box-shadow: 0 0 0 3px rgba(255, 59, 48, .18); }
 /* 새 가족 만들기: 통통 튀어서 눈에 띄게 (움직임 줄이기 설정이면 끔) */
 @keyframes lf-bounce { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-9px); } 40% { transform: translateY(0); } 55% { transform: translateY(-4px); } 70% { transform: translateY(0); } }
-.auth-links a.bounce { display: inline-block; font-weight: 800; animation: lf-bounce 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .auth-links a.bounce { animation: none; } }
+.auth-links .bounce { display: inline-block; font-weight: 800; animation: lf-bounce 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .auth-links .bounce { animation: none; } }

@@ -13,6 +13,7 @@ const TOURS = {
     { sel: 'input[name=loginId]', text: T('아이디', '한글로 해도 돼요.') },
     { sel: 'input[name=password]', text: T('비밀번호', '기억하기 쉬운 걸로 정해 주세요.<br>개인정보를 받지 않아서 잊어버리면 찾기 어려워요.'), hot: true },
     { sel: 'a[href="#/register"]', text: T('새 가족 만들기', '처음이면 여기서 시작해요.'), hot: true },
+    { sel: 'a[href="#/join"]', text: T('가족 코드로 참여', '두 번째로 가입하는 가족은<br>가족 코드로 참여를 눌러서 진행해 주세요.'), hot: true },
     { sel: 'a[href="#/pair"]', text: T('어린이 핸드폰 연결', '어른이 먼저 가입하고 코드를 만든 뒤,<br>아이 핸드폰에서 그 코드로 연결해요.') },
   ],
   home: [
