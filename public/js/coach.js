@@ -17,10 +17,10 @@ const TOURS = {
     { sel: 'a[href="#/pair"]', text: T('어린이 핸드폰 연결', '어른이 먼저 가입하고 코드를 만든 뒤,<br>아이 핸드폰에서 그 코드로 연결해요.') },
   ],
   home: [
-    { sel: '[data-room=living]', text: T('거실', '건물에서 제일 위층이에요.<br>누르면 알림장이 나와요.') },
+    { sel: '[data-room=living]', text: T('거실', '누르면 알림장이 나와요.') },
     { sel: '.walker.sz-kid', text: T('아이', '한 번 누르고 가고 싶은 곳을 터치하면 이동해요.<br>두 번 누르면 아이 탭으로 넘어가요.') },
     { sel: '[data-tab=meals]', text: T('급식', '아이별 오늘 급식을 봐요.') },
-    { sel: '[data-tab=timetable]', text: T('시간표', '요일별 과목과 준비물이에요.') },
+    { sel: '[data-tab=timetable]', text: T('시간표', '요일별 과목이에요.') },
     { sel: '[data-tab=bank]', text: T('통장', '용돈과 저금을 기록해요.') },
     { sel: '[data-tab=family]', text: T('설정', '가족 초대와 알림이 있어요.<br>바탕화면 설치도 여기서 해요.'), hot: true },
   ],
