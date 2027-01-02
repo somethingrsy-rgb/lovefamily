@@ -19,7 +19,7 @@ const TOURS = {
   home: [
     { sel: '[data-room=living]', text: T('거실', '누르면 알림장이 나와요.') },
     { sel: '.walker.sz-kid', text: T('아이', '한 번 누르고 가고 싶은 곳을 터치하면 이동해요.<br>두 번 누르면 아이 탭으로 넘어가요.') },
-    { sel: '[data-tab=meals]', text: T('급식', '아이별 오늘 급식을 봐요.') },
+    { sel: '[data-tab=meals]', text: T('급식', '오늘 급식을 봐요.') },
     { sel: '[data-tab=timetable]', text: T('시간표', '요일별 과목이에요.') },
     { sel: '[data-tab=bank]', text: T('통장', '용돈과 저금을 기록해요.') },
     { sel: '[data-tab=family]', text: T('설정', '가족 초대와 알림이 있어요.<br>바탕화면 설치도 여기서 해요.'), hot: true },
@@ -44,7 +44,7 @@ const TOURS = {
     { sel: '[data-fold=pets] > summary', text: T('반려동물', '이름, 주인, 집 그림 표시를 정해요.') },
     { sel: '[data-fold=invite] > summary', text: T('가족 초대', '코드를 보내 어른을 초대해요.') },
     { sel: '[data-fold=famopts] > summary', text: T('가족 옵션', '메시지 보기와 조부모 카드 설정이에요.') },
-    { sel: '[data-fold=routines] > summary', text: T('할일 관리', '아이별 할일을 만들고 고쳐요.') },
+    { sel: '[data-fold=routines] > summary', text: T('할일 관리', '할일을 만들고 고쳐요.') },
     { sel: '[data-fold=act] > summary', text: T('활동 설정', '활동 이름, 기본 시간, 알람 소리예요.') },
     { sel: '[data-fold=screen] > summary', text: T('화면', '낮/밤 테마, 배경화면, 집 그림이에요.') },
     { sel: '[data-fold=account] > summary', text: T('내 계정', '비밀번호 변경과 복구 코드예요.') },
